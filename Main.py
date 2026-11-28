@@ -2,6 +2,9 @@
 #timedelta representa un dia, lo sumamos para poder pasar a siguiente fecha
 from datetime import date, time, timedelta
 
+#interfaz usando PySide6 designer
+from PySide6 import QtUiTools, QtWidgets
+
 # Importamos las clases a usar en main
 from Destino import Destino
 from Avion import Avion 
@@ -74,8 +77,19 @@ def cargar_vuelos(registro):
         fecha = fecha + timedelta(days=1) # Sumamos un dia a la fecha para la siguiente vuelta del ciclo for
 
 
-if __name__ == "__main__":
+class UiLoader(QtUiTools.QUiLoader):
+    def __init__(self):
+        super().__init__()
+        self.widget = self.load("inicio_sesion.ui")
 
+    def show(self):
+        self.widget.show()
+app = QtWidgets.QApplication([])
+loader = UiLoader()
+
+if __name__ == "__main__":
+    loader.show()
+    app.exec()
     asistente = Personal("30686957-4", "papu")
     asistente.registrar_venta()
     registro = Registro()
