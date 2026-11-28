@@ -8,6 +8,7 @@ from Avion import Avion
 from Vuelo import Vuelo
 from Registro import Registro
 from Metodo_Pago import Metodo_Pago
+from Personal import Personal
 
 # De vista.py traemos las funciones para pedir un destino
 # mostrar los vuelos encontrados y mostrar los medios de pago disponibles
@@ -74,13 +75,16 @@ def cargar_vuelos(registro):
 
 
 if __name__ == "__main__":
+
+    asistente = Personal("30686957-4", "papu")
+    asistente.registrar_venta()
     registro = Registro()
     # Esto se encarga de agregar los vuelos al registro para despues poder buscarlos y mostrarlos en la vista
     cargar_vuelos(registro)
     # Con esto el Main se encarga de consultar para poder devolverle los vuelos que tiene que mostrar
     
-    medios_pago = [Metodo_Pago("Debito"), Metodo_Pago("Credito")]
-    mostrar_medios_pago(medios_pago)
+    #medios_pago = [Metodo_Pago("Debito"), Metodo_Pago("Credito")]
+    #mostrar_medios_pago(medios_pago)
     destino_buscado = pedir_destino()
     vuelos_encontrados = registro.buscar_por_destino(destino_buscado)
     mostrar_vuelos(vuelos_encontrados)
