@@ -80,7 +80,7 @@ def cargar_vuelos(registro):
 class UiLoader(QtUiTools.QUiLoader):
     def __init__(self):
         super().__init__()
-        self.widget = self.load("inicio_sesion.ui")
+        self.widget = self.load("ui/destinos.ui")
 
     def show(self):
         self.widget.show()
