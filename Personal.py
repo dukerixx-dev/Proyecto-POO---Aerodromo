@@ -30,9 +30,10 @@ class Personal:
                 print("Ha elegito credito")
                 nombre_full = input("Ingrese su nombre completo: ")
                 num_tarjeta = int(input("Ingrese su numero de tarjeta de credito: "))
-                fecha_vencimiento = input("Ingrese su fecha de vencimiento")
+                fecha_vencimiento = input("Ingrese su fecha de vencimiento (mm-AA): ")
                 cvv = int(input("ingrese su cvv: "))
-                credito = Metodo_Pago("CREDITO", nombre_full, None, num_tarjeta, fecha_vencimiento, cvv, None)
+                clave = int(input("ingrese su clave de 4 digitos: "))
+                credito = Metodo_Pago("CREDITO", nombre_full, None, num_tarjeta, fecha_vencimiento, cvv, clave)
                 if credito.validacion_metodo_pago() == True:
                     ingreso_invalido = False
 
