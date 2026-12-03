@@ -41,6 +41,12 @@ def cargar_vuelos(registro):
     chaiten = Destino("Chaiten", 50000, 15000)
     santa_barbara = Destino("Santa Barbara", 50000, 15000)    
 
+#Guardamos los destinos y aviones en diccionarios para facilitar su acceso 
+    registro.aviones = {a.modelo: a for a in [cessna_310, caravan, let_410]}
+    registro.destinos = {d.nombre: d for d in [
+        cochamo, puelo_bajo, contao, rio_negro, pupelde, chepu, ayacara,
+        pillan, renihue, isla_quenac, palqui, chaiten, santa_barbara]}
+
 
 # Usamos una lista de tuplas para almacenar las salidas que se repiten cada dia
 # En cada fila se agruparon 3 datos en orden, el destino, avion y la hora de salida
