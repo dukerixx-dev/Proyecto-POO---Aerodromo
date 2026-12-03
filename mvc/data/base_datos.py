@@ -1,35 +1,32 @@
-import sqlite3, Main
+import sqlite3
 
 #instanciaciones
-con_sesion = sqlite3.connect("databases/sesion.db")
-cur_sesion = con_sesion.cursor()
-
-con_met_pago = sqlite3.connect("databases/metodo_de_pago.db")
-cur_met_pago = con_met_pago.cursor()
+con_base_datos = sqlite3.connect("mvc/data/base_datos.db")
+cur_base_datos = con_base_datos.cursor()
 
 #Inicio sesion
 def crear_tabla_sesion():
-    cur_sesion.execute("""
+    cur_base_datos.execute("""
         CREATE TABLE IF NOT EXISTS sesion 
         (cargo TEXT, rut TEXT, password TEXT)
     """)
-    con_sesion.commit()
+    con_base_datos.commit()
 
 def insertar_sesion_tabla(sesiones):
     insrt_sesion = """
         INSERT INTO sesion (cargo, rut, password)
         VALUES (?,?,?)
     """
-    cur_sesion.executemany(insrt_sesion, sesiones)
-    con_sesion.commit()
+    cur_base_datos.executemany(insrt_sesion, sesiones)
+    con_base_datos.commit()
 
 def __eliminar_allelementos_sesion():
-    cur_sesion.execute("DELETE FROM sesion")
-    con_sesion.commit()
+    cur_base_datos.execute("DELETE FROM sesion")
+    con_base_datos.commit()
 
 #Metodos de pago
 def crear_tabla_metodo_debito():
-    cur_met_pago.execute("""
+    cur_base_datos.execute("""
         CREATE TABLE IF NOT EXISTS metodo_de_pago (
         tipo TEXT,
         nombre_completo TEXT,
@@ -40,7 +37,7 @@ def crear_tabla_metodo_debito():
         clave INTEGER
         )
     """)
-    con_met_pago.commit()
+    con_base_datos.commit()
 # debito
 def insertar_metodo_debito_tabla(debitos):
     """
@@ -56,8 +53,8 @@ def insertar_metodo_debito_tabla(debitos):
         INSERT INTO metodo_de_pago (tipo, rut, clave)
         VALUES (?,?,?)
     """
-    cur_met_pago.executemany(insrt_debito, debitos)
-    con_met_pago.commit()
+    cur_base_datos.executemany(insrt_debito, debitos)
+    con_base_datos.commit()
 # credito
 def insertar_metodo_credito_tabla(creditos):
     """
@@ -73,12 +70,12 @@ def insertar_metodo_credito_tabla(creditos):
         INSERT INTO metodo_de_pago (tipo, nombre_completo, numero_tarjeta, fecha_vencimiento, cvv, clave)
         VALUES (?,?,?,?,?,?)
     """
-    cur_met_pago.executemany(insrt_creditos, creditos)
-    con_met_pago.commit()
+    cur_base_datos.executemany(insrt_creditos, creditos)
+    con_base_datos.commit()
     
 def __eliminar_allelementos_metodo_de_pago():
-    cur_met_pago.execute("DELETE FROM metodo_de_pago")
-    con_met_pago.commit()
+    cur_base_datos.execute("DELETE FROM metodo_de_pago")
+    con_base_datos.commit()
 
 #ejemplo de insertacion de datos a la base de datos
 sesiones = [
@@ -86,5 +83,11 @@ sesiones = [
     ('gerente', '11111111-1', '6767'),
     ('personal', '30686957-4', 'xdxd')
 ]
-#insertar_sesion_tabla(sesiones)
+
+
+cur_base_datos.execute("SELECT * FROM sesion")
+print(cur_base_datos.fetchall())
+
+
+
 
