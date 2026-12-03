@@ -57,9 +57,7 @@ class VentanaDestinos:
             for control in fila:
                 control.hide()
 
-        # También ocultamos las tarifas hasta que haya resultados, por lo mismo que ocultamos los resultados anteriores
-        self.ventana.label_23.hide()
-        self.ventana.label_24.hide()
+        self.ventana.franjaTarifas.hide()
 
     def buscar_vuelos(self):
         ventana = self.ventana
@@ -121,9 +119,9 @@ class VentanaDestinos:
 
         # Todos los vuelos encontrados son del mismo destino, podemos tomar el primero y de ahi sacar las tarifas para ese destino
         tarifas = encontrados[0].destino
-        ventana.label_23.setText(f"Tarifa de pasaje: ${tarifas.precio_pasaje}")
-        ventana.label_24.setText(
-            f"Tarifa de encomienda: ${tarifas.precio_por_kg} por kg"
-        )
-        ventana.label_23.show()
-        ventana.label_24.show()
+        formato_cl = QtCore.QLocale("es_CL")
+        precio_pasaje = formato_cl.toString(tarifas.precio_pasaje)
+        precio_por_kg = formato_cl.toString(tarifas.precio_por_kg)
+        ventana.label_23.setText(f"Tarifa de pasaje: ${precio_pasaje}")
+        ventana.label_24.setText(f"Tarifa de encomienda: ${precio_por_kg} por kg")
+        ventana.franjaTarifas.show()

@@ -1,11 +1,9 @@
 #time guarda una hora y un minuto especifico, time(8, 0) son las 8:00 am
 #timedelta representa un dia, lo sumamos para poder pasar a siguiente fecha
 from datetime import date, time, timedelta
+import sys
 
-#Path nos ayuda a encontrar destinos.ui y Qtcore sirve para poner la fecha de hoy en el calendario 
-#interfaz usando PySide6 designer
-from PySide6 import QtCore, QtUiTools, QtWidgets
-from pathlib import Path
+from PySide6 import QtWidgets
 # Importamos las clases a usar en main
 from Destino import Destino
 from Avion import Avion 
@@ -13,7 +11,7 @@ from Vuelo import Vuelo
 from Registro import Registro
 from Metodo_Pago import Metodo_Pago
 from Personal import Personal
-from mvc.vista.destinos import VentanaDestinos
+from mvc.vista.sesion import VentanaSesion
 
 # De vista.py traemos las funciones para pedir un destino
 # mostrar los vuelos encontrados y mostrar los medios de pago disponibles
@@ -87,11 +85,10 @@ def cargar_vuelos(registro):
 
 
 if __name__ == "__main__":
-    app = QtWidgets.QApplication([])
+    app = QtWidgets.QApplication(sys.argv)
     registro = Registro()
     cargar_vuelos(registro)
 
-    # Le pasamos los vuelos a la ventana antes de mostrarla
-    destinos = VentanaDestinos(registro)
-    destinos.ventana.show()
-    app.exec()
+    sesion = VentanaSesion(registro)
+    sesion.ventana.show()
+    sys.exit(app.exec())

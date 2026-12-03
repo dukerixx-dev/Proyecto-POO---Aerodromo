@@ -1,0 +1,3050 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Asistente</class>
+ <widget class="QWidget" name="Asistente">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1100</width>
+    <height>780</height>
+   </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>740</width>
+    <height>490</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>AeroChinquihue | Asistente</string>
+  </property>
+  <property name="locale">
+   <locale language="Spanish" country="Chile"/>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">/* AeroChinquihue | Fuente editable del tema de las propuestas */
+QWidget#InicioSesion, QWidget#Asistente, QWidget#Gerencia, QWidget#contenido,
+QScrollArea, QWidget[superficie="pagina"] {
+    background-color: #F3F5F8;
+}
+QWidget {
+    color: #182130;
+    font-family: "Segoe UI";
+    font-size: 13px;
+}
+QFrame#encabezado { background-color: #17202C; }
+QLabel#labelMarcaBarra { color: #FFFFFF; font-size: 17px; font-weight: 700; }
+QLabel#labelRol, QLabel#labelDatosEjemplo { color: #D8E0EA; }
+QLabel#labelEstadoEmergencia {
+    color: #234C78;
+    background-color: #DCECFF;
+    border-radius: 11px;
+    padding: 4px 10px;
+    font-weight: 600;
+}
+QLabel#labelEstadoEmergencia[estado="activo"],
+QLabel[tono="aviso"] {
+    color: #6C440C;
+    background-color: #FFF1D6;
+}
+QLabel[tono="aviso"] { padding: 8px; border-radius: 5px; }
+QLabel[tono="error"] { color: #A32D28; }
+QLabel[tono="secundario"] { color: #4D5D71; }
+QLabel[nivel="pagina"] { font-size: 27px; font-weight: 700; }
+QLabel[nivel="seccion"] { font-size: 17px; font-weight: 700; }
+QLabel[nivel="campo"] { font-size: 12px; font-weight: 600; }
+QLabel[nivel="importe"] { color: #234C78; font-size: 23px; font-weight: 700; }
+QFrame[superficie="panel"] {
+    background-color: #FFFFFF;
+    border: 1px solid #D8E0EA;
+    border-radius: 12px;
+}
+QFrame#panelMarca {
+    background-color: transparent;
+    border-image: url(:/aerochinquihue/aerodromo-login.png) 0 0 0 0 stretch stretch;
+}
+QLabel#labelMarcaLogin { color: #FFFFFF; font-size: 32px; font-weight: 700; }
+QLabel#labelAerodromo { color: #FFFFFF; font-size: 15px; }
+QFrame#panelAcceso {
+    background-color: #FFFFFF;
+    border: 1px solid #D8E0EA;
+    border-left: 0;
+    border-top-right-radius: 14px;
+    border-bottom-right-radius: 14px;
+}
+QLineEdit, QComboBox, QDateEdit, QTimeEdit, QDoubleSpinBox, QPlainTextEdit {
+    background-color: #FFFFFF;
+    border: 1px solid #AABACD;
+    border-radius: 6px;
+    padding: 5px 8px;
+    min-height: 21px;
+    selection-background-color: #DCECFF;
+    selection-color: #234C78;
+}
+QComboBox, QDateEdit, QTimeEdit, QDoubleSpinBox { padding-right: 20px; }
+QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QTimeEdit:focus,
+QDoubleSpinBox:focus, QPlainTextEdit:focus, QTableWidget:focus {
+    border-color: #285789;
+}
+QPushButton {
+    background-color: #FFFFFF;
+    border: 1px solid #C7D3E0;
+    border-radius: 6px;
+    min-height: 22px;
+    padding: 5px 12px;
+    font-weight: 600;
+}
+QPushButton:hover { background-color: #E5F1FF; border-color: #AABACD; }
+QPushButton:pressed { background-color: #DCECFF; }
+QPushButton:focus { border-color: #285789; }
+QPushButton[accion="principal"] {
+    background-color: #285789;
+    border-color: #285789;
+    color: #FFFFFF;
+}
+QPushButton[accion="principal"]:hover { background-color: #234C78; }
+QPushButton[accion="principal"]:pressed { background-color: #193855; }
+QPushButton[accion="principal"]:focus { border: 2px solid #17202C; padding: 4px 11px; }
+QPushButton:disabled, QPushButton[accion="principal"]:disabled {
+    color: #536377;
+    background-color: #E8EDF3;
+    border-color: #D8E0EA;
+}
+QCheckBox:disabled { color: #4D5D71; }
+QTabWidget::pane { border: 0; border-top: 1px solid #D8E0EA; }
+QTabWidget::tab-bar { left: 24px; }
+QTabBar::tab {
+    background-color: #FFFFFF;
+    border: 1px solid #D8E0EA;
+    border-radius: 6px;
+    padding: 7px 13px;
+    margin: 7px 5px 7px 0;
+    font-weight: 600;
+}
+QTabBar::tab:selected { background-color: #DCECFF; color: #234C78; border-color: #BAD5F0; }
+QTabBar::tab:!selected:hover { background-color: #E5F1FF; }
+QTabBar::tab:focus { border-color: #285789; }
+QTableWidget {
+    background-color: #FFFFFF;
+    alternate-background-color: #F3F5F8;
+    border: 1px solid #D8E0EA;
+    border-radius: 5px;
+    selection-background-color: #DCECFF;
+    selection-color: #234C78;
+}
+QTableWidget::item { padding: 4px 8px; }
+QHeaderView::section {
+    background-color: #EAF0F6;
+    color: #35475D;
+    border: 0;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+QListWidget#listaAsientos {
+    background-color: #FFFFFF;
+    border: 0;
+    outline: 0;
+}
+QListWidget#listaAsientos::item {
+    background-color: #FFFFFF;
+    border: 1px solid #D8E0EA;
+    border-radius: 5px;
+    padding: 3px 5px;
+}
+QListWidget#listaAsientos::item:hover { background-color: #E5F1FF; }
+QListWidget#listaAsientos::item:selected { background-color: #285789; color: #FFFFFF; }
+QListWidget#listaAsientos::item:focus { border-color: #285789; }
+QListWidget#listaAsientos::item:disabled { background-color: #E8EDF3; color: #536377; }
+</string>
+  </property>
+  <layout class="QVBoxLayout" name="layoutRaiz">
+   <property name="spacing">
+    <number>0</number>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QFrame" name="encabezado">
+     <layout class="QHBoxLayout" name="layoutEncabezado">
+      <property name="spacing">
+       <number>12</number>
+      </property>
+      <property name="leftMargin">
+       <number>24</number>
+      </property>
+      <property name="topMargin">
+       <number>11</number>
+      </property>
+      <property name="rightMargin">
+       <number>24</number>
+      </property>
+      <property name="bottomMargin">
+       <number>11</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="labelMarcaBarra">
+        <property name="text">
+         <string>AeroChinquihue</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="espacioEncabezado">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>0</width>
+          <height>0</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QLabel" name="labelRol">
+        <property name="text">
+         <string>Asistente</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="labelEstadoEmergencia">
+        <property name="text">
+         <string>Emergencia sin consultar</string>
+        </property>
+        <property name="estado" stdset="0">
+         <string notr="true">pendiente</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="botonCerrarSesion">
+        <property name="text">
+         <string>Cerrar sesión</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTabWidget" name="pestanasAsistente">
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <widget class="QWidget" name="paginaPasajes">
+      <attribute name="title">
+       <string>Pasajes</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layoutPaginaPasajes">
+       <property name="spacing">
+        <number>0</number>
+       </property>
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QScrollArea" name="areaPasajes">
+         <property name="widgetResizable">
+          <bool>true</bool>
+         </property>
+         <property name="frameShape">
+          <enum>QFrame::NoFrame</enum>
+         </property>
+         <widget class="QWidget" name="contenidoPasajes">
+          <property name="geometry">
+           <rect>
+            <x>0</x>
+            <y>0</y>
+            <width>1040</width>
+            <height>680</height>
+           </rect>
+          </property>
+          <property name="superficie" stdset="0">
+           <string notr="true">pagina</string>
+          </property>
+          <layout class="QVBoxLayout" name="layoutContenidoPasajes">
+           <property name="spacing">
+            <number>13</number>
+           </property>
+           <property name="leftMargin">
+            <number>24</number>
+           </property>
+           <property name="topMargin">
+            <number>17</number>
+           </property>
+           <property name="rightMargin">
+            <number>24</number>
+           </property>
+           <property name="bottomMargin">
+            <number>22</number>
+           </property>
+           <item>
+            <widget class="QWidget" name="introPasajes">
+             <layout class="QVBoxLayout" name="layout_introPasajes">
+              <property name="spacing">
+               <number>2</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QLabel" name="introPasajesTitulo">
+                <property name="text">
+                 <string>Reservar pasaje</string>
+                </property>
+                <property name="nivel" stdset="0">
+                 <string notr="true">pagina</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="introPasajesSubtitulo">
+                <property name="text">
+                 <string>Atención telefónica o en mesón</string>
+                </property>
+                <property name="tono" stdset="0">
+                 <string notr="true">secundario</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QWidget" name="divisionPasajes">
+             <layout class="QHBoxLayout" name="layout_divisionPasajes" stretch="7,4">
+              <property name="spacing">
+               <number>13</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QWidget" name="divisionPasajesIzquierda">
+                <layout class="QVBoxLayout" name="layout_divisionPasajesIzquierda">
+                 <property name="spacing">
+                  <number>9</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QFrame" name="panelBusquedaPasajes">
+                   <property name="superficie" stdset="0">
+                    <string notr="true">panel</string>
+                   </property>
+                   <layout class="QVBoxLayout" name="layout_panelBusquedaPasajes">
+                    <property name="spacing">
+                     <number>10</number>
+                    </property>
+                    <property name="leftMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>16</number>
+                    </property>
+                    <item>
+                     <widget class="QLabel" name="tituloBusquedaPasajes">
+                      <property name="text">
+                       <string>Buscar vuelos</string>
+                      </property>
+                      <property name="nivel" stdset="0">
+                       <string notr="true">seccion</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="filtrosPasajes">
+                      <layout class="QHBoxLayout" name="layout_filtrosPasajes" stretch="3,2,2,0">
+                       <property name="spacing">
+                        <number>8</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QWidget" name="campo_comboDestinoPasajes">
+                         <layout class="QVBoxLayout" name="layout_comboDestinoPasajes">
+                          <property name="spacing">
+                           <number>4</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="label_comboDestinoPasajes">
+                            <property name="text">
+                             <string>Destino</string>
+                            </property>
+                            <property name="nivel" stdset="0">
+                             <string notr="true">campo</string>
+                            </property>
+                            <property name="buddy">
+                             <cstring>comboDestinoPasajes</cstring>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <widget class="QComboBox" name="comboDestinoPasajes">
+                            <property name="placeholderText">
+                             <string>Selecciona el destino</string>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="campo_fechaPasajes">
+                         <layout class="QVBoxLayout" name="layout_fechaPasajes">
+                          <property name="spacing">
+                           <number>4</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="label_fechaPasajes">
+                            <property name="text">
+                             <string>Fecha</string>
+                            </property>
+                            <property name="nivel" stdset="0">
+                             <string notr="true">campo</string>
+                            </property>
+                            <property name="buddy">
+                             <cstring>fechaPasajes</cstring>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <widget class="QDateEdit" name="fechaPasajes">
+                            <property name="calendarPopup">
+                             <bool>true</bool>
+                            </property>
+                            <property name="displayFormat">
+                             <string>dd/MM/yyyy</string>
+                            </property>
+                            <property name="minimumDate">
+                             <date>
+                              <year>1752</year>
+                              <month>9</month>
+                              <day>14</day>
+                             </date>
+                            </property>
+                            <property name="specialValueText">
+                             <string>Selecciona la fecha</string>
+                            </property>
+                            <property name="date">
+                             <date>
+                              <year>1752</year>
+                              <month>9</month>
+                              <day>14</day>
+                             </date>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="campo_comboHoraPasajes">
+                         <layout class="QVBoxLayout" name="layout_comboHoraPasajes">
+                          <property name="spacing">
+                           <number>4</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="label_comboHoraPasajes">
+                            <property name="text">
+                             <string>Hora</string>
+                            </property>
+                            <property name="nivel" stdset="0">
+                             <string notr="true">campo</string>
+                            </property>
+                            <property name="buddy">
+                             <cstring>comboHoraPasajes</cstring>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <widget class="QComboBox" name="comboHoraPasajes">
+                            <item>
+                             <property name="text">
+                              <string>Cualquiera</string>
+                             </property>
+                            </item>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="campoBuscarPasajes">
+                         <layout class="QVBoxLayout" name="layout_campoBuscarPasajes">
+                          <property name="spacing">
+                           <number>0</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <spacer name="espacioBuscarPasajes">
+                            <property name="orientation">
+                             <enum>Qt::Vertical</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                           </spacer>
+                          </item>
+                          <item>
+                           <widget class="QPushButton" name="botonBuscarPasajes">
+                            <property name="text">
+                             <string>Buscar</string>
+                            </property>
+                            <property name="accion" stdset="0">
+                             <string notr="true">principal</string>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QTableWidget" name="tablaVuelos">
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>154</height>
+                       </size>
+                      </property>
+                      <property name="alternatingRowColors">
+                       <bool>true</bool>
+                      </property>
+                      <property name="showGrid">
+                       <bool>false</bool>
+                      </property>
+                      <property name="editTriggers">
+                       <enum>QAbstractItemView::NoEditTriggers</enum>
+                      </property>
+                      <property name="selectionMode">
+                       <enum>QAbstractItemView::SingleSelection</enum>
+                      </property>
+                      <property name="selectionBehavior">
+                       <enum>QAbstractItemView::SelectRows</enum>
+                      </property>
+                      <attribute name="horizontalHeaderDefaultSectionSize">
+                       <number>112</number>
+                      </attribute>
+                      <attribute name="horizontalHeaderStretchLastSection">
+                       <bool>true</bool>
+                      </attribute>
+                      <attribute name="verticalHeaderVisible">
+                       <bool>false</bool>
+                      </attribute>
+                      <attribute name="verticalHeaderDefaultSectionSize">
+                       <number>34</number>
+                      </attribute>
+                      <column>
+                       <property name="text">
+                        <string>Vuelo</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                      <column>
+                       <property name="text">
+                        <string>Hora</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                      <column>
+                       <property name="text">
+                        <string>Avión</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                      <column>
+                       <property name="text">
+                        <string>Asientos libres</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                      <column>
+                       <property name="text">
+                        <string>Tarifa</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="accionesBusquedaPasajes">
+                      <layout class="QHBoxLayout" name="layout_accionesBusquedaPasajes" stretch="1,0">
+                       <property name="spacing">
+                        <number>8</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QLabel" name="labelAyudaPasajes">
+                         <property name="text">
+                          <string/>
+                         </property>
+                         <property name="tono" stdset="0">
+                          <string notr="true">secundario</string>
+                         </property>
+                         <property name="wordWrap">
+                          <bool>true</bool>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="botonSeleccionar">
+                         <property name="enabled">
+                          <bool>false</bool>
+                         </property>
+                         <property name="text">
+                          <string>Seleccionar vuelo</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <spacer name="divisionPasajesEspacioIzq">
+                   <property name="orientation">
+                    <enum>Qt::Vertical</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>0</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QWidget" name="divisionPasajesDerecha">
+                <layout class="QVBoxLayout" name="layout_divisionPasajesDerecha">
+                 <property name="spacing">
+                  <number>9</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QFrame" name="panelResumenPasaje">
+                   <property name="superficie" stdset="0">
+                    <string notr="true">panel</string>
+                   </property>
+                   <layout class="QVBoxLayout" name="layout_panelResumenPasaje">
+                    <property name="spacing">
+                     <number>6</number>
+                    </property>
+                    <property name="leftMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>16</number>
+                    </property>
+                    <item>
+                     <widget class="QLabel" name="tituloResumenPasaje">
+                      <property name="text">
+                       <string>Resumen de reserva</string>
+                      </property>
+                      <property name="nivel" stdset="0">
+                       <string notr="true">seccion</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="labelVueloPasaje">
+                      <property name="text">
+                       <string>Selecciona un vuelo para ver el detalle</string>
+                      </property>
+                      <property name="tono" stdset="0">
+                       <string notr="true">secundario</string>
+                      </property>
+                      <property name="wordWrap">
+                       <bool>true</bool>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="labelAsientos">
+                      <property name="text">
+                       <string>Asiento</string>
+                      </property>
+                      <property name="nivel" stdset="0">
+                       <string notr="true">campo</string>
+                      </property>
+                      <property name="buddy">
+                       <cstring>listaAsientos</cstring>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QListWidget" name="listaAsientos">
+                      <property name="accessibleName">
+                       <string>Asientos del vuelo</string>
+                      </property>
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>46</height>
+                       </size>
+                      </property>
+                      <property name="maximumSize">
+                       <size>
+                        <width>16777215</width>
+                        <height>54</height>
+                       </size>
+                      </property>
+                      <property name="viewMode">
+                       <enum>QListView::IconMode</enum>
+                      </property>
+                      <property name="movement">
+                       <enum>QListView::Static</enum>
+                      </property>
+                      <property name="resizeMode">
+                       <enum>QListView::Adjust</enum>
+                      </property>
+                      <property name="flow">
+                       <enum>QListView::LeftToRight</enum>
+                      </property>
+                      <property name="wrapping">
+                       <bool>true</bool>
+                      </property>
+                      <property name="gridSize">
+                       <size>
+                        <width>32</width>
+                        <height>32</height>
+                       </size>
+                      </property>
+                      <property name="horizontalScrollBarPolicy">
+                       <enum>Qt::ScrollBarAlwaysOff</enum>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="campo_campoRutPasajero">
+                      <layout class="QVBoxLayout" name="layout_campoRutPasajero">
+                       <property name="spacing">
+                        <number>4</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QLabel" name="label_campoRutPasajero">
+                         <property name="text">
+                          <string>RUT del pasajero</string>
+                         </property>
+                         <property name="nivel" stdset="0">
+                          <string notr="true">campo</string>
+                         </property>
+                         <property name="buddy">
+                          <cstring>campoRutPasajero</cstring>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QLineEdit" name="campoRutPasajero">
+                         <property name="placeholderText">
+                          <string>RUT del cliente</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="campo_campoPasajero">
+                      <layout class="QVBoxLayout" name="layout_campoPasajero">
+                       <property name="spacing">
+                        <number>4</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QLabel" name="label_campoPasajero">
+                         <property name="text">
+                          <string>Nombre del pasajero</string>
+                         </property>
+                         <property name="nivel" stdset="0">
+                          <string notr="true">campo</string>
+                         </property>
+                         <property name="buddy">
+                          <cstring>campoPasajero</cstring>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QLineEdit" name="campoPasajero">
+                         <property name="placeholderText">
+                          <string>Nombre y apellido</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="importesPasaje">
+                      <layout class="QVBoxLayout" name="layout_importesPasaje">
+                       <property name="spacing">
+                        <number>4</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QWidget" name="fila_labelCotizacionPasaje">
+                         <layout class="QHBoxLayout" name="layout_fila_labelCotizacionPasaje">
+                          <property name="spacing">
+                           <number>5</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="labelConcepto_labelCotizacionPasaje">
+                            <property name="text">
+                             <string>Tarifa</string>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <spacer name="espacio_labelCotizacionPasaje">
+                            <property name="orientation">
+                             <enum>Qt::Horizontal</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                           </spacer>
+                          </item>
+                          <item>
+                           <widget class="QLabel" name="labelCotizacionPasaje">
+                            <property name="text">
+                             <string>—</string>
+                            </property>
+                            <property name="alignment">
+                             <set>Qt::AlignRight|Qt::AlignVCenter</set>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="fila_labelDescuentoFrecuente">
+                         <layout class="QHBoxLayout" name="layout_fila_labelDescuentoFrecuente">
+                          <property name="spacing">
+                           <number>5</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="labelConcepto_labelDescuentoFrecuente">
+                            <property name="text">
+                             <string>Descuento frecuente</string>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <spacer name="espacio_labelDescuentoFrecuente">
+                            <property name="orientation">
+                             <enum>Qt::Horizontal</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                           </spacer>
+                          </item>
+                          <item>
+                           <widget class="QLabel" name="labelDescuentoFrecuente">
+                            <property name="text">
+                             <string>—</string>
+                            </property>
+                            <property name="alignment">
+                             <set>Qt::AlignRight|Qt::AlignVCenter</set>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="fila_labelTotalPasaje">
+                         <layout class="QHBoxLayout" name="layout_fila_labelTotalPasaje">
+                          <property name="spacing">
+                           <number>5</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="labelConcepto_labelTotalPasaje">
+                            <property name="text">
+                             <string>Total</string>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <spacer name="espacio_labelTotalPasaje">
+                            <property name="orientation">
+                             <enum>Qt::Horizontal</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                           </spacer>
+                          </item>
+                          <item>
+                           <widget class="QLabel" name="labelTotalPasaje">
+                            <property name="text">
+                             <string>—</string>
+                            </property>
+                            <property name="nivel" stdset="0">
+                             <string notr="true">importe</string>
+                            </property>
+                            <property name="alignment">
+                             <set>Qt::AlignRight|Qt::AlignVCenter</set>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="labelReglaFrecuente">
+                      <property name="text">
+                       <string>10 % para clientes con más de 10 vuelos.</string>
+                      </property>
+                      <property name="tono" stdset="0">
+                       <string notr="true">secundario</string>
+                      </property>
+                      <property name="wordWrap">
+                       <bool>true</bool>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QCheckBox" name="checkExencionPasaje">
+                      <property name="text">
+                       <string>Aplicar exención de emergencia</string>
+                      </property>
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="labelAyudaExencion">
+                      <property name="text">
+                       <string>Con emergencia activa y pasajero de emergencias, el pasaje se registra con total $0.</string>
+                      </property>
+                      <property name="tono" stdset="0">
+                       <string notr="true">secundario</string>
+                      </property>
+                      <property name="wordWrap">
+                       <bool>true</bool>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="campo_comboPagoPasaje">
+                      <layout class="QVBoxLayout" name="layout_comboPagoPasaje">
+                       <property name="spacing">
+                        <number>4</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QLabel" name="label_comboPagoPasaje">
+                         <property name="text">
+                          <string>Medio de pago</string>
+                         </property>
+                         <property name="nivel" stdset="0">
+                          <string notr="true">campo</string>
+                         </property>
+                         <property name="buddy">
+                          <cstring>comboPagoPasaje</cstring>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QComboBox" name="comboPagoPasaje">
+                         <item>
+                          <property name="text">
+                           <string>Seleccionar medio de pago</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>Efectivo</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>Débito</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>Crédito</string>
+                          </property>
+                         </item>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="botonRegistrarPasaje">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
+                      <property name="text">
+                       <string>Registrar pasaje</string>
+                      </property>
+                      <property name="accion" stdset="0">
+                       <string notr="true">principal</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <spacer name="divisionPasajesEspacioDer">
+                   <property name="orientation">
+                    <enum>Qt::Vertical</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>0</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <spacer name="espacioPaginaPasajes">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>0</width>
+               <height>0</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="paginaEncomiendas">
+      <attribute name="title">
+       <string>Encomiendas</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layoutPaginaEncomiendas">
+       <property name="spacing">
+        <number>0</number>
+       </property>
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QScrollArea" name="areaEncomiendas">
+         <property name="widgetResizable">
+          <bool>true</bool>
+         </property>
+         <property name="frameShape">
+          <enum>QFrame::NoFrame</enum>
+         </property>
+         <widget class="QWidget" name="contenidoEncomiendas">
+          <property name="geometry">
+           <rect>
+            <x>0</x>
+            <y>0</y>
+            <width>1040</width>
+            <height>680</height>
+           </rect>
+          </property>
+          <property name="superficie" stdset="0">
+           <string notr="true">pagina</string>
+          </property>
+          <layout class="QVBoxLayout" name="layoutContenidoEncomiendas">
+           <property name="spacing">
+            <number>13</number>
+           </property>
+           <property name="leftMargin">
+            <number>24</number>
+           </property>
+           <property name="topMargin">
+            <number>17</number>
+           </property>
+           <property name="rightMargin">
+            <number>24</number>
+           </property>
+           <property name="bottomMargin">
+            <number>22</number>
+           </property>
+           <item>
+            <widget class="QWidget" name="introEncomiendas">
+             <layout class="QVBoxLayout" name="layout_introEncomiendas">
+              <property name="spacing">
+               <number>2</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QLabel" name="introEncomiendasTitulo">
+                <property name="text">
+                 <string>Registrar encomienda</string>
+                </property>
+                <property name="nivel" stdset="0">
+                 <string notr="true">pagina</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="introEncomiendasSubtitulo">
+                <property name="text">
+                 <string>Recepción de carga en La Paloma</string>
+                </property>
+                <property name="tono" stdset="0">
+                 <string notr="true">secundario</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QWidget" name="divisionEncomiendas">
+             <layout class="QHBoxLayout" name="layout_divisionEncomiendas" stretch="7,4">
+              <property name="spacing">
+               <number>13</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QWidget" name="divisionEncomiendasIzquierda">
+                <layout class="QVBoxLayout" name="layout_divisionEncomiendasIzquierda">
+                 <property name="spacing">
+                  <number>9</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QFrame" name="panelBusquedaEncomiendas">
+                   <property name="superficie" stdset="0">
+                    <string notr="true">panel</string>
+                   </property>
+                   <layout class="QVBoxLayout" name="layout_panelBusquedaEncomiendas">
+                    <property name="spacing">
+                     <number>10</number>
+                    </property>
+                    <property name="leftMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>16</number>
+                    </property>
+                    <item>
+                     <widget class="QLabel" name="tituloBusquedaEncomiendas">
+                      <property name="text">
+                       <string>Buscar vuelos</string>
+                      </property>
+                      <property name="nivel" stdset="0">
+                       <string notr="true">seccion</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="filtrosEncomiendas">
+                      <layout class="QHBoxLayout" name="layout_filtrosEncomiendas" stretch="3,2,2,2,0">
+                       <property name="spacing">
+                        <number>8</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QWidget" name="campo_comboDestinoEncomiendas">
+                         <layout class="QVBoxLayout" name="layout_comboDestinoEncomiendas">
+                          <property name="spacing">
+                           <number>4</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="label_comboDestinoEncomiendas">
+                            <property name="text">
+                             <string>Destino</string>
+                            </property>
+                            <property name="nivel" stdset="0">
+                             <string notr="true">campo</string>
+                            </property>
+                            <property name="buddy">
+                             <cstring>comboDestinoEncomiendas</cstring>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <widget class="QComboBox" name="comboDestinoEncomiendas">
+                            <property name="placeholderText">
+                             <string>Selecciona el destino</string>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="campo_fechaEncomiendas">
+                         <layout class="QVBoxLayout" name="layout_fechaEncomiendas">
+                          <property name="spacing">
+                           <number>4</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="label_fechaEncomiendas">
+                            <property name="text">
+                             <string>Fecha</string>
+                            </property>
+                            <property name="nivel" stdset="0">
+                             <string notr="true">campo</string>
+                            </property>
+                            <property name="buddy">
+                             <cstring>fechaEncomiendas</cstring>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <widget class="QDateEdit" name="fechaEncomiendas">
+                            <property name="calendarPopup">
+                             <bool>true</bool>
+                            </property>
+                            <property name="displayFormat">
+                             <string>dd/MM/yyyy</string>
+                            </property>
+                            <property name="minimumDate">
+                             <date>
+                              <year>1752</year>
+                              <month>9</month>
+                              <day>14</day>
+                             </date>
+                            </property>
+                            <property name="specialValueText">
+                             <string>Selecciona la fecha</string>
+                            </property>
+                            <property name="date">
+                             <date>
+                              <year>1752</year>
+                              <month>9</month>
+                              <day>14</day>
+                             </date>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="campo_comboHoraEncomiendas">
+                         <layout class="QVBoxLayout" name="layout_comboHoraEncomiendas">
+                          <property name="spacing">
+                           <number>4</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="label_comboHoraEncomiendas">
+                            <property name="text">
+                             <string>Hora</string>
+                            </property>
+                            <property name="nivel" stdset="0">
+                             <string notr="true">campo</string>
+                            </property>
+                            <property name="buddy">
+                             <cstring>comboHoraEncomiendas</cstring>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <widget class="QComboBox" name="comboHoraEncomiendas">
+                            <item>
+                             <property name="text">
+                              <string>Cualquiera</string>
+                             </property>
+                            </item>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="campo_pesoEncomienda">
+                         <layout class="QVBoxLayout" name="layout_pesoEncomienda">
+                          <property name="spacing">
+                           <number>4</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="label_pesoEncomienda">
+                            <property name="text">
+                             <string>Peso</string>
+                            </property>
+                            <property name="nivel" stdset="0">
+                             <string notr="true">campo</string>
+                            </property>
+                            <property name="buddy">
+                             <cstring>pesoEncomienda</cstring>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <widget class="QDoubleSpinBox" name="pesoEncomienda">
+                            <property name="decimals">
+                             <number>2</number>
+                            </property>
+                            <property name="maximum">
+                             <double>1800</double>
+                            </property>
+                            <property name="singleStep">
+                             <double>0.5</double>
+                            </property>
+                            <property name="specialValueText">
+                             <string>Ingresa el peso</string>
+                            </property>
+                            <property name="value">
+                             <double>0</double>
+                            </property>
+                            <property name="suffix">
+                             <string> kg</string>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="campoBuscarEncomiendas">
+                         <layout class="QVBoxLayout" name="layout_campoBuscarEncomiendas">
+                          <property name="spacing">
+                           <number>0</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <spacer name="espacioBuscarEncomiendas">
+                            <property name="orientation">
+                             <enum>Qt::Vertical</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                           </spacer>
+                          </item>
+                          <item>
+                           <widget class="QPushButton" name="botonBuscarEncomiendas">
+                            <property name="text">
+                             <string>Buscar</string>
+                            </property>
+                            <property name="accion" stdset="0">
+                             <string notr="true">principal</string>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QTableWidget" name="tablaVuelosEncomienda">
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>154</height>
+                       </size>
+                      </property>
+                      <property name="alternatingRowColors">
+                       <bool>true</bool>
+                      </property>
+                      <property name="showGrid">
+                       <bool>false</bool>
+                      </property>
+                      <property name="editTriggers">
+                       <enum>QAbstractItemView::NoEditTriggers</enum>
+                      </property>
+                      <property name="selectionMode">
+                       <enum>QAbstractItemView::SingleSelection</enum>
+                      </property>
+                      <property name="selectionBehavior">
+                       <enum>QAbstractItemView::SelectRows</enum>
+                      </property>
+                      <attribute name="horizontalHeaderDefaultSectionSize">
+                       <number>98</number>
+                      </attribute>
+                      <attribute name="horizontalHeaderStretchLastSection">
+                       <bool>true</bool>
+                      </attribute>
+                      <attribute name="verticalHeaderVisible">
+                       <bool>false</bool>
+                      </attribute>
+                      <attribute name="verticalHeaderDefaultSectionSize">
+                       <number>34</number>
+                      </attribute>
+                      <column>
+                       <property name="text">
+                        <string>Vuelo</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                      <column>
+                       <property name="text">
+                        <string>Hora</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                      <column>
+                       <property name="text">
+                        <string>Avión</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                      <column>
+                       <property name="text">
+                        <string>Carga libre</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                      <column>
+                       <property name="text">
+                        <string>Tarifa / kg</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="accionesBusquedaEncomiendas">
+                      <layout class="QHBoxLayout" name="layout_accionesBusquedaEncomiendas" stretch="1,0">
+                       <property name="spacing">
+                        <number>8</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QLabel" name="labelAyudaEncomiendas">
+                         <property name="text">
+                          <string/>
+                         </property>
+                         <property name="tono" stdset="0">
+                          <string notr="true">secundario</string>
+                         </property>
+                         <property name="wordWrap">
+                          <bool>true</bool>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="botonSeleccionarEncomienda">
+                         <property name="enabled">
+                          <bool>false</bool>
+                         </property>
+                         <property name="text">
+                          <string>Seleccionar vuelo</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <spacer name="divisionEncomiendasEspacioIzq">
+                   <property name="orientation">
+                    <enum>Qt::Vertical</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>0</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QWidget" name="divisionEncomiendasDerecha">
+                <layout class="QVBoxLayout" name="layout_divisionEncomiendasDerecha">
+                 <property name="spacing">
+                  <number>9</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QFrame" name="panelResumenEncomienda">
+                   <property name="superficie" stdset="0">
+                    <string notr="true">panel</string>
+                   </property>
+                   <layout class="QVBoxLayout" name="layout_panelResumenEncomienda">
+                    <property name="spacing">
+                     <number>10</number>
+                    </property>
+                    <property name="leftMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>16</number>
+                    </property>
+                    <item>
+                     <widget class="QLabel" name="tituloResumenEncomienda">
+                      <property name="text">
+                       <string>Resumen de encomienda</string>
+                      </property>
+                      <property name="nivel" stdset="0">
+                       <string notr="true">seccion</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="labelVueloEncomienda">
+                      <property name="text">
+                       <string>Selecciona un vuelo para ver el detalle</string>
+                      </property>
+                      <property name="tono" stdset="0">
+                       <string notr="true">secundario</string>
+                      </property>
+                      <property name="wordWrap">
+                       <bool>true</bool>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="campo_campoRutRemitente">
+                      <layout class="QVBoxLayout" name="layout_campoRutRemitente">
+                       <property name="spacing">
+                        <number>4</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QLabel" name="label_campoRutRemitente">
+                         <property name="text">
+                          <string>RUT del remitente</string>
+                         </property>
+                         <property name="nivel" stdset="0">
+                          <string notr="true">campo</string>
+                         </property>
+                         <property name="buddy">
+                          <cstring>campoRutRemitente</cstring>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QLineEdit" name="campoRutRemitente">
+                         <property name="placeholderText">
+                          <string>RUT del cliente</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="campo_campoRemitente">
+                      <layout class="QVBoxLayout" name="layout_campoRemitente">
+                       <property name="spacing">
+                        <number>4</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QLabel" name="label_campoRemitente">
+                         <property name="text">
+                          <string>Nombre del remitente</string>
+                         </property>
+                         <property name="nivel" stdset="0">
+                          <string notr="true">campo</string>
+                         </property>
+                         <property name="buddy">
+                          <cstring>campoRemitente</cstring>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QLineEdit" name="campoRemitente">
+                         <property name="placeholderText">
+                          <string>Nombre y apellido</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="importesEncomienda">
+                      <layout class="QVBoxLayout" name="layout_importesEncomienda">
+                       <property name="spacing">
+                        <number>4</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QWidget" name="fila_labelPesoRecibido">
+                         <layout class="QHBoxLayout" name="layout_fila_labelPesoRecibido">
+                          <property name="spacing">
+                           <number>5</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="labelConcepto_labelPesoRecibido">
+                            <property name="text">
+                             <string>Peso recibido</string>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <spacer name="espacio_labelPesoRecibido">
+                            <property name="orientation">
+                             <enum>Qt::Horizontal</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                           </spacer>
+                          </item>
+                          <item>
+                           <widget class="QLabel" name="labelPesoRecibido">
+                            <property name="text">
+                             <string>—</string>
+                            </property>
+                            <property name="alignment">
+                             <set>Qt::AlignRight|Qt::AlignVCenter</set>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="fila_labelCargaLibreEnvio">
+                         <layout class="QHBoxLayout" name="layout_fila_labelCargaLibreEnvio">
+                          <property name="spacing">
+                           <number>5</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="labelConcepto_labelCargaLibreEnvio">
+                            <property name="text">
+                             <string>Carga libre</string>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <spacer name="espacio_labelCargaLibreEnvio">
+                            <property name="orientation">
+                             <enum>Qt::Horizontal</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                           </spacer>
+                          </item>
+                          <item>
+                           <widget class="QLabel" name="labelCargaLibreEnvio">
+                            <property name="text">
+                             <string>—</string>
+                            </property>
+                            <property name="alignment">
+                             <set>Qt::AlignRight|Qt::AlignVCenter</set>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="fila_labelTarifaKg">
+                         <layout class="QHBoxLayout" name="layout_fila_labelTarifaKg">
+                          <property name="spacing">
+                           <number>5</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="labelConcepto_labelTarifaKg">
+                            <property name="text">
+                             <string>Tarifa por kilo</string>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <spacer name="espacio_labelTarifaKg">
+                            <property name="orientation">
+                             <enum>Qt::Horizontal</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                           </spacer>
+                          </item>
+                          <item>
+                           <widget class="QLabel" name="labelTarifaKg">
+                            <property name="text">
+                             <string>—</string>
+                            </property>
+                            <property name="alignment">
+                             <set>Qt::AlignRight|Qt::AlignVCenter</set>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="fila_labelFechaEntrega">
+                         <layout class="QHBoxLayout" name="layout_fila_labelFechaEntrega">
+                          <property name="spacing">
+                           <number>5</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="labelConcepto_labelFechaEntrega">
+                            <property name="text">
+                             <string>Entrega estimada</string>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <spacer name="espacio_labelFechaEntrega">
+                            <property name="orientation">
+                             <enum>Qt::Horizontal</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                           </spacer>
+                          </item>
+                          <item>
+                           <widget class="QLabel" name="labelFechaEntrega">
+                            <property name="text">
+                             <string>—</string>
+                            </property>
+                            <property name="alignment">
+                             <set>Qt::AlignRight|Qt::AlignVCenter</set>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="fila_labelTotalEncomienda">
+                         <layout class="QHBoxLayout" name="layout_fila_labelTotalEncomienda">
+                          <property name="spacing">
+                           <number>5</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="labelConcepto_labelTotalEncomienda">
+                            <property name="text">
+                             <string>Total</string>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <spacer name="espacio_labelTotalEncomienda">
+                            <property name="orientation">
+                             <enum>Qt::Horizontal</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                           </spacer>
+                          </item>
+                          <item>
+                           <widget class="QLabel" name="labelTotalEncomienda">
+                            <property name="text">
+                             <string>—</string>
+                            </property>
+                            <property name="nivel" stdset="0">
+                             <string notr="true">importe</string>
+                            </property>
+                            <property name="alignment">
+                             <set>Qt::AlignRight|Qt::AlignVCenter</set>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="campo_comboPagoEncomienda">
+                      <layout class="QVBoxLayout" name="layout_comboPagoEncomienda">
+                       <property name="spacing">
+                        <number>4</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QLabel" name="label_comboPagoEncomienda">
+                         <property name="text">
+                          <string>Medio de pago</string>
+                         </property>
+                         <property name="nivel" stdset="0">
+                          <string notr="true">campo</string>
+                         </property>
+                         <property name="buddy">
+                          <cstring>comboPagoEncomienda</cstring>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QComboBox" name="comboPagoEncomienda">
+                         <item>
+                          <property name="text">
+                           <string>Seleccionar medio de pago</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>Efectivo</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>Débito</string>
+                          </property>
+                         </item>
+                         <item>
+                          <property name="text">
+                           <string>Crédito</string>
+                          </property>
+                         </item>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="botonRegistrarEncomienda">
+                      <property name="enabled">
+                       <bool>false</bool>
+                      </property>
+                      <property name="text">
+                       <string>Registrar encomienda</string>
+                      </property>
+                      <property name="accion" stdset="0">
+                       <string notr="true">principal</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <spacer name="divisionEncomiendasEspacioDer">
+                   <property name="orientation">
+                    <enum>Qt::Vertical</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>0</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <spacer name="espacioPaginaEncomiendas">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>0</width>
+               <height>0</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="paginaRegistros">
+      <attribute name="title">
+       <string>Registros</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layoutPaginaRegistros">
+       <property name="spacing">
+        <number>0</number>
+       </property>
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QScrollArea" name="areaRegistros">
+         <property name="widgetResizable">
+          <bool>true</bool>
+         </property>
+         <property name="frameShape">
+          <enum>QFrame::NoFrame</enum>
+         </property>
+         <widget class="QWidget" name="contenidoRegistros">
+          <property name="geometry">
+           <rect>
+            <x>0</x>
+            <y>0</y>
+            <width>1040</width>
+            <height>680</height>
+           </rect>
+          </property>
+          <property name="superficie" stdset="0">
+           <string notr="true">pagina</string>
+          </property>
+          <layout class="QVBoxLayout" name="layoutContenidoRegistros">
+           <property name="spacing">
+            <number>13</number>
+           </property>
+           <property name="leftMargin">
+            <number>24</number>
+           </property>
+           <property name="topMargin">
+            <number>17</number>
+           </property>
+           <property name="rightMargin">
+            <number>24</number>
+           </property>
+           <property name="bottomMargin">
+            <number>22</number>
+           </property>
+           <item>
+            <widget class="QWidget" name="introRegistros">
+             <layout class="QVBoxLayout" name="layout_introRegistros">
+              <property name="spacing">
+               <number>2</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QLabel" name="introRegistrosTitulo">
+                <property name="text">
+                 <string>Registros de atención</string>
+                </property>
+                <property name="nivel" stdset="0">
+                 <string notr="true">pagina</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="introRegistrosSubtitulo">
+                <property name="text">
+                 <string>Consulta pasajes y encomiendas por folio, tipo o destino</string>
+                </property>
+                <property name="tono" stdset="0">
+                 <string notr="true">secundario</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QWidget" name="divisionRegistros">
+             <layout class="QHBoxLayout" name="layout_divisionRegistros" stretch="7,4">
+              <property name="spacing">
+               <number>13</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QWidget" name="divisionRegistrosIzquierda">
+                <layout class="QVBoxLayout" name="layout_divisionRegistrosIzquierda">
+                 <property name="spacing">
+                  <number>9</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QFrame" name="panelOperaciones">
+                   <property name="superficie" stdset="0">
+                    <string notr="true">panel</string>
+                   </property>
+                   <layout class="QVBoxLayout" name="layout_panelOperaciones">
+                    <property name="spacing">
+                     <number>10</number>
+                    </property>
+                    <property name="leftMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>16</number>
+                    </property>
+                    <item>
+                     <widget class="QLabel" name="tituloOperaciones">
+                      <property name="text">
+                       <string>Operaciones registradas</string>
+                      </property>
+                      <property name="nivel" stdset="0">
+                       <string notr="true">seccion</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="filtrosRegistros">
+                      <layout class="QHBoxLayout" name="layout_filtrosRegistros" stretch="2,2,2,0">
+                       <property name="spacing">
+                        <number>8</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QWidget" name="campo_campoFolioRegistro">
+                         <layout class="QVBoxLayout" name="layout_campoFolioRegistro">
+                          <property name="spacing">
+                           <number>4</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="label_campoFolioRegistro">
+                            <property name="text">
+                             <string>Folio</string>
+                            </property>
+                            <property name="nivel" stdset="0">
+                             <string notr="true">campo</string>
+                            </property>
+                            <property name="buddy">
+                             <cstring>campoFolioRegistro</cstring>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <widget class="QLineEdit" name="campoFolioRegistro">
+                            <property name="placeholderText">
+                             <string>Buscar folio</string>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="campo_comboTipoRegistro">
+                         <layout class="QVBoxLayout" name="layout_comboTipoRegistro">
+                          <property name="spacing">
+                           <number>4</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="label_comboTipoRegistro">
+                            <property name="text">
+                             <string>Tipo</string>
+                            </property>
+                            <property name="nivel" stdset="0">
+                             <string notr="true">campo</string>
+                            </property>
+                            <property name="buddy">
+                             <cstring>comboTipoRegistro</cstring>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <widget class="QComboBox" name="comboTipoRegistro">
+                            <item>
+                             <property name="text">
+                              <string>Todos</string>
+                             </property>
+                            </item>
+                            <item>
+                             <property name="text">
+                              <string>Pasaje</string>
+                             </property>
+                            </item>
+                            <item>
+                             <property name="text">
+                              <string>Encomienda</string>
+                             </property>
+                            </item>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="campo_comboDestinoRegistro">
+                         <layout class="QVBoxLayout" name="layout_comboDestinoRegistro">
+                          <property name="spacing">
+                           <number>4</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <widget class="QLabel" name="label_comboDestinoRegistro">
+                            <property name="text">
+                             <string>Destino</string>
+                            </property>
+                            <property name="nivel" stdset="0">
+                             <string notr="true">campo</string>
+                            </property>
+                            <property name="buddy">
+                             <cstring>comboDestinoRegistro</cstring>
+                            </property>
+                           </widget>
+                          </item>
+                          <item>
+                           <widget class="QComboBox" name="comboDestinoRegistro">
+                            <item>
+                             <property name="text">
+                              <string>Todos</string>
+                             </property>
+                            </item>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QWidget" name="campoBuscarRegistros">
+                         <layout class="QVBoxLayout" name="layout_campoBuscarRegistros">
+                          <property name="spacing">
+                           <number>0</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <spacer name="espacioBuscarRegistros">
+                            <property name="orientation">
+                             <enum>Qt::Vertical</enum>
+                            </property>
+                            <property name="sizeHint" stdset="0">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                           </spacer>
+                          </item>
+                          <item>
+                           <widget class="QPushButton" name="botonFiltrarRegistros">
+                            <property name="text">
+                             <string>Buscar</string>
+                            </property>
+                            <property name="accion" stdset="0">
+                             <string notr="true">principal</string>
+                            </property>
+                           </widget>
+                          </item>
+                         </layout>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QTableWidget" name="tablaRegistros">
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>165</height>
+                       </size>
+                      </property>
+                      <property name="alternatingRowColors">
+                       <bool>true</bool>
+                      </property>
+                      <property name="showGrid">
+                       <bool>false</bool>
+                      </property>
+                      <property name="editTriggers">
+                       <enum>QAbstractItemView::NoEditTriggers</enum>
+                      </property>
+                      <property name="selectionMode">
+                       <enum>QAbstractItemView::SingleSelection</enum>
+                      </property>
+                      <property name="selectionBehavior">
+                       <enum>QAbstractItemView::SelectRows</enum>
+                      </property>
+                      <attribute name="horizontalHeaderDefaultSectionSize">
+                       <number>112</number>
+                      </attribute>
+                      <attribute name="horizontalHeaderStretchLastSection">
+                       <bool>true</bool>
+                      </attribute>
+                      <attribute name="verticalHeaderVisible">
+                       <bool>false</bool>
+                      </attribute>
+                      <attribute name="verticalHeaderDefaultSectionSize">
+                       <number>34</number>
+                      </attribute>
+                      <column>
+                       <property name="text">
+                        <string>Folio</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                      <column>
+                       <property name="text">
+                        <string>Tipo</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                      <column>
+                       <property name="text">
+                        <string>Destino</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                      <column>
+                       <property name="text">
+                        <string>Estado</string>
+                       </property>
+                       <property name="textAlignment">
+                        <set>Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </column>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="accionConsultarRegistro">
+                      <layout class="QHBoxLayout" name="layout_accionConsultarRegistro">
+                       <property name="spacing">
+                        <number>9</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <spacer name="espacioConsultar">
+                         <property name="orientation">
+                          <enum>Qt::Horizontal</enum>
+                         </property>
+                         <property name="sizeHint" stdset="0">
+                          <size>
+                           <width>0</width>
+                           <height>0</height>
+                          </size>
+                         </property>
+                        </spacer>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="botonConsultarRegistro">
+                         <property name="enabled">
+                          <bool>false</bool>
+                         </property>
+                         <property name="text">
+                          <string>Ver operación</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <spacer name="divisionRegistrosEspacioIzq">
+                   <property name="orientation">
+                    <enum>Qt::Vertical</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>0</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QWidget" name="divisionRegistrosDerecha">
+                <layout class="QVBoxLayout" name="layout_divisionRegistrosDerecha">
+                 <property name="spacing">
+                  <number>9</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QFrame" name="panelDetalleRegistro">
+                   <property name="superficie" stdset="0">
+                    <string notr="true">panel</string>
+                   </property>
+                   <layout class="QVBoxLayout" name="layout_panelDetalleRegistro">
+                    <property name="spacing">
+                     <number>10</number>
+                    </property>
+                    <property name="leftMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>16</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>16</number>
+                    </property>
+                    <item>
+                     <widget class="QLabel" name="tituloDetalleRegistro">
+                      <property name="text">
+                       <string>Detalle de la operación</string>
+                      </property>
+                      <property name="nivel" stdset="0">
+                       <string notr="true">seccion</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QLabel" name="labelDetalleRegistro">
+                      <property name="text">
+                       <string>Selecciona una fila para ver el detalle.</string>
+                      </property>
+                      <property name="tono" stdset="0">
+                       <string notr="true">secundario</string>
+                      </property>
+                      <property name="wordWrap">
+                       <bool>true</bool>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QWidget" name="accionesRegistro">
+                      <layout class="QHBoxLayout" name="layout_accionesRegistro">
+                       <property name="spacing">
+                        <number>7</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QPushButton" name="botonEditarRegistro">
+                         <property name="text">
+                          <string>Editar</string>
+                         </property>
+                         <property name="enabled">
+                          <bool>false</bool>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="botonCancelarRegistro">
+                         <property name="text">
+                          <string>Cancelar operación</string>
+                         </property>
+                         <property name="enabled">
+                          <bool>false</bool>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <spacer name="divisionRegistrosEspacioDer">
+                   <property name="orientation">
+                    <enum>Qt::Vertical</enum>
+                   </property>
+                   <property name="sizeHint" stdset="0">
+                    <size>
+                     <width>0</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                  </spacer>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <spacer name="espacioPaginaRegistros">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>0</width>
+               <height>0</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
