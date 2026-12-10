@@ -23,3 +23,17 @@ class Registro:
         return encontrados
         # Con esto hacemos un recorrido por todos los vuelos para poder guardar las coincidencias en otra lista
         # Y luego retornamos esa lista con los vuelos encontrados aun asi quede vacia
+
+    def operaciones(self):
+        operaciones = []
+        for vuelo in self.vuelos:
+            for reserva in vuelo.reservas:
+                operaciones.append(("Pasaje", vuelo, reserva))
+            for encomienda in vuelo.encomiendas:
+                operaciones.append(("Encomienda", vuelo, encomienda))
+        return operaciones
+
+    def siguiente_folio(self):
+        # Un folio cancelado ya se usó y no se puede asignar de nuevo.
+        folios = (operacion.numero for _, _, operacion in self.operaciones())
+        return max(folios, default=0) + 1

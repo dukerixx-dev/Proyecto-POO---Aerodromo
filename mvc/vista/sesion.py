@@ -4,7 +4,7 @@ import sqlite3
 
 from PySide6 import QtCore, QtUiTools
 
-from mvc.vista.destinos import VentanaDestinos
+from mvc.vista.asistente import VentanaAsistente
 
 
 CARPETA_VISTA = Path(__file__).resolve().parent
@@ -14,6 +14,8 @@ BASE_DATOS = CARPETA_VISTA.parent / "data" / "base_datos.db"
 class VentanaSesion:
     def __init__(self, registro):
         self.registro = registro
+        self.asistente = None
+        self.ventana_activa = None
         recurso = CARPETA_VISTA / "recursos" / "aerochinquihue.rcc"
         if not QtCore.QResource.registerResource(str(recurso)):
             raise RuntimeError(f"No se pudo registrar el recurso de acceso: {recurso}")
@@ -56,15 +58,29 @@ class VentanaSesion:
 
         cargo = cargos[0][0]
         if cargo == "personal":
-            self.destinos = VentanaDestinos(self.registro)
-            nueva_ventana = self.destinos.ventana
+            self.asistente = VentanaAsistente(self.registro)
+            nueva_ventana = self.asistente.ventana
         elif cargo == "gerente":
-            self.gerencia = self.cargar_formulario("gerencia.ui")
-            nueva_ventana = self.gerencia
+            nueva_ventana = self.cargar_formulario("gerencia.ui")
         else:
             aviso.setText("La cuenta no tiene un cargo habilitado.")
             return
 
+        self.ventana_activa = nueva_ventana
+        nueva_ventana.botonCerrarSesion.setEnabled(True)
+        nueva_ventana.botonCerrarSesion.clicked.connect(self.cerrar_sesion)
         nueva_ventana.show()
         self.ventana.campoContrasena.clear()
-        self.ventana.close()
+        self.ventana.hide()
+
+    def cerrar_sesion(self):
+        # Usamos el mismo registro para conservar las operaciones al volver a entrar.
+        ventana_anterior = self.ventana_activa
+        self.ventana.campoRut.clear()
+        self.ventana.labelErrorLogin.clear()
+        self.ventana.show()
+        self.ventana.campoRut.setFocus()
+        ventana_anterior.close()
+        ventana_anterior.deleteLater()
+        self.ventana_activa = None
+        self.asistente = None

@@ -1639,7 +1639,7 @@ QListWidget#listaAsientos::item:disabled { background-color: #E8EDF3; color: #53
                           <item>
                            <widget class="QLabel" name="label_pesoEncomienda">
                             <property name="text">
-                             <string>Peso</string>
+                             <string>Peso (kg)</string>
                             </property>
                             <property name="nivel" stdset="0">
                              <string notr="true">campo</string>
@@ -1651,6 +1651,9 @@ QListWidget#listaAsientos::item:disabled { background-color: #E8EDF3; color: #53
                           </item>
                           <item>
                            <widget class="QDoubleSpinBox" name="pesoEncomienda">
+                            <property name="buttonSymbols">
+                             <enum>QAbstractSpinBox::NoButtons</enum>
+                            </property>
                             <property name="decimals">
                              <number>2</number>
                             </property>
@@ -1665,9 +1668,6 @@ QListWidget#listaAsientos::item:disabled { background-color: #E8EDF3; color: #53
                             </property>
                             <property name="value">
                              <double>0</double>
-                            </property>
-                            <property name="suffix">
-                             <string> kg</string>
                             </property>
                            </widget>
                           </item>
@@ -2197,7 +2197,7 @@ QListWidget#listaAsientos::item:disabled { background-color: #E8EDF3; color: #53
                           <item>
                            <widget class="QLabel" name="labelConcepto_labelFechaEntrega">
                             <property name="text">
-                             <string>Entrega estimada</string>
+                             <string>Fecha del vuelo</string>
                             </property>
                            </widget>
                           </item>
