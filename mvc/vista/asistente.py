@@ -2,9 +2,9 @@ from pathlib import Path
 
 from PySide6 import QtCore, QtUiTools, QtWidgets
 
-from Cliente import Cliente
-from Encomienda import Encomienda
-from Reserva import Reserva
+from mvc.modelo.AsistenteModelo import Cliente
+from mvc.modelo.AsistenteModelo import Encomienda
+from mvc.modelo.AsistenteModelo import Reserva
 
 
 class VentanaAsistente:

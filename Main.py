@@ -5,17 +5,12 @@ import sys
 
 from PySide6 import QtWidgets
 # Importamos las clases a usar en main
-from Destino import Destino
-from Avion import Avion 
-from Vuelo import Vuelo
-from Registro import Registro
-from Metodo_Pago import Metodo_Pago
-from Personal import Personal
+from mvc.modelo.Destino import Destino
+from mvc.modelo.Avion import Avion 
+from mvc.modelo.Vuelo import Vuelo
+from mvc.modelo.Registro import Registro
 from mvc.vista.sesion import VentanaSesion
-
-# De vista.py traemos las funciones para pedir un destino
-# mostrar los vuelos encontrados y mostrar los medios de pago disponibles
-from Vista import pedir_destino, mostrar_vuelos, mostrar_medios_pago
+from mvc.modelo.AsistenteModelo import AsistenteModelo
 
 def cargar_vuelos(registro):
     # Cree los aviones con sus respectivos atributos
@@ -40,15 +35,15 @@ def cargar_vuelos(registro):
     chaiten = Destino("Chaiten", 50000, 15000)
     santa_barbara = Destino("Santa Barbara", 50000, 15000)    
 
-#Guardamos los destinos y aviones en diccionarios para facilitar su acceso 
+    #Guardamos los destinos y aviones en diccionarios para facilitar su acceso 
     registro.aviones = {a.modelo: a for a in [cessna_310, caravan, let_410]}
     registro.destinos = {d.nombre: d for d in [
         cochamo, puelo_bajo, contao, rio_negro, pupelde, chepu, ayacara,
         pillan, renihue, isla_quenac, palqui, chaiten, santa_barbara]}
 
 
-# Usamos una lista de tuplas para almacenar las salidas que se repiten cada dia
-# En cada fila se agruparon 3 datos en orden, el destino, avion y la hora de salida
+    # Usamos una lista de tuplas para almacenar las salidas que se repiten cada dia
+    # En cada fila se agruparon 3 datos en orden, el destino, avion y la hora de salida
     salidas = [
         (cochamo, cessna_310, time(8, 0)),
         (puelo_bajo, caravan, time(8, 0)),
@@ -85,10 +80,11 @@ def cargar_vuelos(registro):
 
 
 if __name__ == "__main__":
-    app = QtWidgets.QApplication(sys.argv)
+    asistente_modelo = AsistenteModelo()
     registro = Registro()
     cargar_vuelos(registro)
 
+    app = QtWidgets.QApplication(sys.argv)
     sesion = VentanaSesion(registro)
     sesion.ventana.show()
     sys.exit(app.exec())

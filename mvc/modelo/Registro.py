@@ -5,7 +5,7 @@ class Registro:
         #guarda el destino y el avion en un diccionario para poder acceder a ellos por su nombre 
         self.destino = {}
         self.aviones = {}
-# Deje cada registro con su propia lista vacia
+    # Deje cada registro con su propia lista vacia
 
     def agregar_vuelo(self, vuelo):
         self.vuelos.append(vuelo)

@@ -25,7 +25,7 @@ def __eliminar_allelementos_sesion():
     con_base_datos.commit()
 
 #Metodos de pago
-def crear_tabla_metodo_debito():
+def crear_tabla_metodo_pago():
     cur_base_datos.execute("""
         CREATE TABLE IF NOT EXISTS metodo_de_pago (
         tipo TEXT,
