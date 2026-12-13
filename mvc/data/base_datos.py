@@ -20,9 +20,6 @@ def insertar_sesion_tabla(sesiones):
     cur_base_datos.executemany(insrt_sesion, sesiones)
     con_base_datos.commit()
 
-def __eliminar_allelementos_sesion():
-    cur_base_datos.execute("DELETE FROM sesion")
-    con_base_datos.commit()
 
 #Metodos de pago
 def crear_tabla_metodo_pago():
@@ -73,20 +70,19 @@ def insertar_metodo_credito_tabla(creditos):
     cur_base_datos.executemany(insrt_creditos, creditos)
     con_base_datos.commit()
     
-def __eliminar_allelementos_metodo_de_pago():
-    cur_base_datos.execute("DELETE FROM metodo_de_pago")
+def __eliminar_tabla():
+    cur_base_datos.execute("DROP TABLE encomiendas")
+    cur_base_datos.execute("DROP TABLE clientes")
     con_base_datos.commit()
 
-#ejemplo de insertacion de datos a la base de datos
-sesiones = [
-    ('personal', '11111111-1', '6767'),
-    ('gerente', '11111111-1', '6767'),
-    ('personal', '30686957-4', 'xdxd')
-]
+def __eliminar_filas():
+    cur_base_datos.execute("DELETE FROM clientes WHERE nombre = 'jorge 67'")
+    cur_base_datos.execute("DELETE FROM reservas WHERE cliente_nombre = 'jorge 67'")
+    cur_base_datos.execute("DELETE FROM sesion WHERE password = '6767'")
+    con_base_datos.commit()
 
 
-cur_base_datos.execute("SELECT * FROM sesion")
-print(cur_base_datos.fetchall())
+#__eliminar_filas()
 
 
 

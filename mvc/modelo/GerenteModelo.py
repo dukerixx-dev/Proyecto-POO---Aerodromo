@@ -1,17 +1,19 @@
+import sqlite3
 from datetime import date
-
-from Personal import Personal
-from Vuelo import Vuelo
+from AerodromoModelo import Vuelo
+from mvc.modelo.AsistenteModelo import Personal
+class GerenteModelo:
+    def __init__(self):
+        self.con = sqlite3.connect("mvc/data/base_datos.db")
+        self.cur = self.con.cursor()
 
 class Gerente(Personal):
-
     def __init__(self, rut, nombre):
         super().__init__(rut, nombre)
         self.descuento = {}
 
     def agregar_vuelo_extraordinario(self, registro, nombre_destino, modelo_avion, fecha, hora):
         #Crea  un vuelo extraordinario y lo agrega al registro de vuelos
-
         destino = registro.destinos.get(nombre_destino)
         avion = registro.aviones.get(modelo_avion)
         if destino is None or avion is None:
@@ -46,9 +48,6 @@ class Gerente(Personal):
         return True
 
     def calcular_total(self, cliente, precio_base):
-
-
-            
         descuento = self.descuentos.pop(cliente.rut, (0,))[0]
         monto_descuento = round(precio_base * descuento / 100)
         return monto_descuento, precio_base - monto_descuento

@@ -25,79 +25,31 @@ class AsistenteModelo:
             )
         """)
         self.cur.execute("""
-            CREATE TABLE IF NOT EXISTS vuelos (
-                id INTEGER PRIMARY KEY,
-                codigo TEXT,
-                destino TEXT,
-                avion TEXT,
-                fecha TEXT,
-                hora TEXT
-            )
-        """)
-        self.cur.execute("""
             CREATE TABLE IF NOT EXISTS ventas (
                 id INTEGER PRIMARY KEY,
                 fecha_venta TEXT,
                 monto_base REAL,
-                moto_descuento REAL,
+                monto_descuento REAL,
                 total REAL,
                 metodo_pago TEXT
             )
         """)
-        self.cur.execute("""
-            CREATE TABLE IF NOT EXISTS reservas (
-                id INTEGER PRIMARY KEY,
-                codigo_vuelo TEXT,
-                cliente TEXT,
-                asiento TEXT,
-                estado TEXT
-            )
-        """)
-        self.cur.execute("""
-            CREATE TABLE IF NOT EXISTS encomiendas (
-                id INTEGER PRIMARY KEY,
-                codigo_vuelo TEXT
-                cliente TEXT,
-                peso INTEGER,
-                estado TEXT
-            )
-        """)
 
-    #por miestras estara por aca esto
-    """
-    def validacion_rut(rut, ):
-        suma = 0
-        multi = 2
-        posicion_rut_preguion = len(self.rut)-3
-        posicion_rut_inicio = -1
+    def agregar_sesion(self, cargo, rut, password):
+        self.cur.execute(
+            "INSERT INTO sesion VALUES (?,?,?)",
+            (cargo, rut, password)
+        )
+        self.con.commit()
 
-        # multiplicion y suma de digitos
-        for digito in range(posicion_rut_preguion, posicion_rut_inicio, -1):
-            suma += int(self.rut[digito])*multi
-            multi += 1
-            if multi > 7:
-                multi = 2
+    def agregar_venta(self, fecha_venta, monto_base, monto_descuento, total, metodo_pago):
+        self.cur.execute(
+            "INSERT INTO ventas (fecha_venta, monto_base, monto_descuento, total, metodo_pago) VALUES (?,?,?,?,?)",
+            (fecha_venta, monto_base, monto_descuento, total, metodo_pago)
+        )
+        self.con.commit()
 
-        # obtener digito verificador
-        digito_verificador = 11 - (suma%11)
-        if digito_verificador == 11:
-            digito_verificador = 0
-        elif digito_verificador == 10:
-            digito_verificador = "k"
 
-        # evaluacion del digito verificador
-        if not(self.rut[-1] == str(digito_verificador)):
-            print("Ingreso de rut invalido!")
-            return False
-        else:
-            print("Ingreso de rut valido!")
-"""
-class Cliente(AsistenteModelo): 
-    def __init__(self, rut: str, nombre: str, es_personal_emergencia: bool):
-        super().__init__()
-        self.rut = rut
-        self.nombre = nombre
-        self.es_personal_emergencia = es_personal_emergencia 
 
 class Personal(AsistenteModelo):
     def __init__(self, rut: str, nombre: str, cargo: str):
@@ -105,12 +57,7 @@ class Personal(AsistenteModelo):
         self.rut = rut
         self.nombre = nombre
         self.cargo = cargo
-    def agregar_personal_a_sesion(self):
-        self.cur.execute(
-            "INSERT INTO TABLE sesion VALUES (?, ?, ?)",
-            (self.rut ,self.nombre, self.cargo)
-        )
-        self.con.commit()
+
 
 class Venta(AsistenteModelo):
     def __init__(self, id: int, fecha_venta: str, monto_base: float, monto_descuento: float, total: float, metodo_pago):
@@ -184,32 +131,6 @@ class Metodo_Pago(AsistenteModelo):
         else:
             cur_met_pago.close()
             return False
-class Reserva(AsistenteModelo):
-    def __init__(self, id, codigo_vuelo, cliente, asiento, estado):
-        super().__init__()
-        self.id = id
-        self.codigo_vuelo = codigo_vuelo
-        self.cliente = cliente
-        self.asiento = asiento
-        self.estado = estado
-    def agregar_reserva(self):
-        self.cur.execute(
-            "INSERT INTO TABLE reservas VALUES (?, ?, ?, ?, ?)",
-            (self.id ,self.codigo_vuelo, self.cliente, self.asiento, self.estado)
-        ) 
-        self.con.commit()
 
-class Encomienda(AsistenteModelo):
-    def __init__(self, id: int, codigo_vuelo: str, Cliente, peso_kg: float, estado: str):
-        super().__init__()
-        self.id = id
-        self.codigo_vuelo = codigo_vuelo
-        self.cliente = Cliente
-        self.peso_kg = peso_kg
-        self.estado = estado
-    def agregar_encomienda(self):
-        self.cur.execute(
-            "INSERT INTO TABLE reservas VALUES (?, ?, ?, ?, ?)",
-            (self.id ,self.codigo_vuelo, self.cliente, self.peso_kg, self.estado)
-        ) 
-        self.con.commit()
+
+

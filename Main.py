@@ -5,10 +5,10 @@ import sys
 
 from PySide6 import QtWidgets
 # Importamos las clases a usar en main
-from mvc.modelo.Destino import Destino
-from mvc.modelo.Avion import Avion 
-from mvc.modelo.Vuelo import Vuelo
-from mvc.modelo.Registro import Registro
+from mvc.modelo.AerodromoModelo import Destino, AerodromoModelo
+from mvc.modelo.AerodromoModelo import Avion 
+from mvc.modelo.AerodromoModelo import Vuelo
+from mvc.modelo.AerodromoModelo import Registro
 from mvc.vista.sesion import VentanaSesion
 from mvc.modelo.AsistenteModelo import AsistenteModelo
 

@@ -1,10 +1,6 @@
 from pathlib import Path
-
 from PySide6 import QtCore, QtUiTools, QtWidgets
-
-from mvc.modelo.AsistenteModelo import Cliente
-from mvc.modelo.AsistenteModelo import Encomienda
-from mvc.modelo.AsistenteModelo import Reserva
+from mvc.modelo.AerodromoModelo import AerodromoModelo, Cliente, Encomienda, Reserva
 
 
 class VentanaAsistente:
@@ -156,16 +152,19 @@ class VentanaAsistente:
     def registrar_pasaje(self):
         ventana = self.ventana
         vuelo = self.vuelo_pasaje
+        aerodromo_registro = AerodromoModelo()
         if vuelo is None:
             return
 
-        rut = ventana.campoRutPasajero.text().strip()
+        rut = ventana.campoRutPasajero.text().strip()   #saqué el strip porque el '-' era clave para las validaciones de rut
         nombre = ventana.campoPasajero.text().strip()
         asientos = ventana.listaAsientos.selectedItems()
         if not rut or not nombre or not asientos:
             ventana.labelAyudaPasajes.setText("Ingresa el RUT, el nombre y elige un asiento.")
             return
-
+        if aerodromo_registro.validacion_rut(rut) == False:
+            ventana.labelAyudaPasajes.setText("Ingreso de RUT invalido, intente otra vez")
+            return
         asiento = asientos[0].text()
         # Revisamos el asiento al confirmar por si se ocupó después de mostrarlo.
         if asiento not in vuelo.asientos_libres():
@@ -174,8 +173,11 @@ class VentanaAsistente:
             return
 
         cliente = Cliente(rut, nombre, False)
-        numero = self.registro.siguiente_folio()
+        print(rut)
+        aerodromo_registro.agregar_cliente(nombre, rut, "No")
+        numero = self.registro.siguiente_folio() #el 'id' de SqlLite funciona bien para esto tambien
         vuelo.reservas.append(Reserva(numero, vuelo.codigo, cliente, asiento, "confirmada"))
+        aerodromo_registro.agregar_reserva(vuelo.codigo, cliente.nombre, cliente.rut, asiento, "confirmada")
         ventana.campoRutPasajero.clear()
         ventana.campoPasajero.clear()
         self.buscar_pasajes()
@@ -251,6 +253,7 @@ class VentanaAsistente:
     def registrar_encomienda(self):
         ventana = self.ventana
         vuelo = self.vuelo_encomienda
+        aerodromo_registro = AerodromoModelo()
         if vuelo is None:
             return
 
@@ -265,10 +268,14 @@ class VentanaAsistente:
         if not rut or not nombre:
             ventana.labelAyudaEncomiendas.setText("Ingresa el RUT y el nombre del remitente.")
             return
-
+        if aerodromo_registro.validacion_rut(rut) == False:
+            ventana.labelAyudaPasajes.setText("Ingreso de RUT invalido, intente otra vez")
+            return
         cliente = Cliente(rut, nombre, False)
+        aerodromo_registro.agregar_cliente(nombre, rut, False)
         numero = self.registro.siguiente_folio()
         vuelo.encomiendas.append(Encomienda(numero, vuelo.codigo, cliente, peso, "registrada"))
+        aerodromo_registro.agregar_encomienda(vuelo.codigo, cliente.nombre, cliente.rut, peso, "registrada")
         ventana.campoRutRemitente.clear()
         ventana.campoRemitente.clear()
         self.buscar_encomiendas()
