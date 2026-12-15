@@ -259,7 +259,7 @@ class Registro(AerodromoModelo):
         ventas_fecha_db = self.cur.execute("SELECT fecha_ventas FROM ventas")
         for ventas_hechas in ventas_fecha_db.fetchall():
             if fecha_ingresada == ventas_hechas[0]:
-                total_vendido =
+                total_vendido += 
 
 
     def cargar_operaciones(self):

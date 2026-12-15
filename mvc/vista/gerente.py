@@ -22,16 +22,17 @@ class VentanaGerente:
         ventana.checkEstadoEmergencia.toggled
 
     def mostrar_resumen_diario(self):
+        fecha_ingresada = self.fechaResumen.date().toPython()
         cur_db = self.registro.self.cur
         #total vendido
         #if fecha_vuelo_db == fecha_ingresada
-        ventas_fecha_db= cur_db.execute("SELECT fecha_ventas FROM ventas")
+        
+                
 
         #pasajes vendidos
         #if fecha_pasaje == fecha_ingresada
             #contar SELECT 
             #fetchall
-        ventas_fecha_db= self.registro.self.cur.execute("SELECT fecha_ventas FROM ventas")
 
         #encomiendas recibidas
         #if fecha_encomienda == fecha_ingresada
