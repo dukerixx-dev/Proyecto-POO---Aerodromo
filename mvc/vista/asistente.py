@@ -60,9 +60,7 @@ class VentanaAsistente:
         ventana.botonCancelarRegistro.clicked.connect(self.cancelar_registro)
         ventana.pestanasAsistente.currentChanged.connect(self.actualizar_pestana)
 
-        # La reserva y el envío quedan en memoria. El cobro se conecta aparte.
-        for control in (ventana.campo_comboPagoPasaje, ventana.campo_comboPagoEncomienda,
-                        ventana.fila_labelDescuentoFrecuente, ventana.labelReglaFrecuente,
+        for control in (ventana.fila_labelDescuentoFrecuente, ventana.labelReglaFrecuente,
                         ventana.checkExencionPasaje, ventana.labelAyudaExencion):
             control.hide()
         ventana.botonEditarRegistro.setEnabled(False)
@@ -166,6 +164,10 @@ class VentanaAsistente:
         if not AerodromoModelo.validacion_rut(rut):
             ventana.labelAyudaPasajes.setText("RUT inválido. Usa el formato sin puntos y con guion.")
             return
+        if ventana.comboPagoPasaje.currentIndex() <= 0:
+            ventana.labelAyudaPasajes.setText("Elige un medio de pago.")
+            return
+        medio_pago = ventana.comboPagoPasaje.currentText()
         asiento = asientos[0].text()
         # Revisamos el asiento al confirmar por si se ocupó después de mostrarlo.
         if asiento not in vuelo.asientos_libres():
@@ -175,7 +177,7 @@ class VentanaAsistente:
 
         cliente = Cliente(rut, nombre, False)
         try:
-            numero = self.registro.agregar_reserva(vuelo, cliente, asiento, "confirmada")
+            numero = self.registro.agregar_reserva(vuelo, cliente, asiento, "confirmada", medio_pago)
         except sqlite3.Error:
             ventana.labelAyudaPasajes.setText("No se pudo guardar el pasaje. Intenta de nuevo.")
             return
@@ -183,10 +185,11 @@ class VentanaAsistente:
             ventana.labelAyudaPasajes.setText("Ese asiento ya está ocupado. Vuelve a buscar el vuelo.")
             return
 
-        # Actualizamos el vuelo solo cuando SQLite confirma el guardado.
+        # Actualizamos el vuelo cuando ya se guardaron el pasaje y su venta
         vuelo.reservas.append(Reserva(numero, vuelo.codigo, cliente, asiento, "confirmada"))
         ventana.campoRutPasajero.clear()
         ventana.campoPasajero.clear()
+        ventana.comboPagoPasaje.setCurrentIndex(0)
         self.buscar_pasajes()
         self.mostrar_registros()
         ventana.labelAyudaPasajes.setText(f"Pasaje registrado. Folio {numero}.")
@@ -247,7 +250,7 @@ class VentanaAsistente:
         ventana.labelPesoRecibido.setText(f"{self.formato.toString(peso)} kg")
         ventana.labelCargaLibreEnvio.setText(f"{self.formato.toString(carga_libre)} kg")
         ventana.labelTarifaKg.setText(self.precio(tarifa))
-        ventana.labelTotalEncomienda.setText(self.precio(round(peso * tarifa)))
+        ventana.labelTotalEncomienda.setText(self.precio(vuelo.precio_encomienda(peso)))
         ventana.botonRegistrarEncomienda.setEnabled(0 < peso <= carga_libre)
 
         if peso <= 0:
@@ -277,9 +280,13 @@ class VentanaAsistente:
         if not AerodromoModelo.validacion_rut(rut):
             ventana.labelAyudaEncomiendas.setText("RUT inválido. Usa el formato sin puntos y con guion.")
             return
+        if ventana.comboPagoEncomienda.currentIndex() <= 0:
+            ventana.labelAyudaEncomiendas.setText("Elige un medio de pago.")
+            return
+        medio_pago = ventana.comboPagoEncomienda.currentText()
         cliente = Cliente(rut, nombre, False)
         try:
-            numero = self.registro.agregar_encomienda(vuelo, cliente, peso, "registrada")
+            numero = self.registro.agregar_encomienda(vuelo, cliente, peso, "registrada", medio_pago)
         except sqlite3.Error:
             ventana.labelAyudaEncomiendas.setText("No se pudo guardar la encomienda. Intenta de nuevo.")
             return
@@ -290,6 +297,7 @@ class VentanaAsistente:
         vuelo.encomiendas.append(Encomienda(numero, vuelo.codigo, cliente, peso, "registrada"))
         ventana.campoRutRemitente.clear()
         ventana.campoRemitente.clear()
+        ventana.comboPagoEncomienda.setCurrentIndex(0)
         self.buscar_encomiendas()
         ventana.pesoEncomienda.setValue(0)
         self.mostrar_registros()

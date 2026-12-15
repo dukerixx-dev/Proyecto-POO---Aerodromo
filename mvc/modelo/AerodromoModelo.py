@@ -2,6 +2,8 @@ from datetime import date, time
 import re
 import sqlite3
 
+from mvc.modelo.AsistenteModelo import AsistenteModelo
+
 
 class AerodromoModelo:
     def __init__(self):
@@ -53,16 +55,17 @@ class AerodromoModelo:
                 es_personal_de_emergencias TEXT
             )
         """)
-        # Las bases anteriores conservan sus filas y su folio original.
+        # Si falta una columna, la agregamos sin borrar los registros que ya están
         for tabla in ("reservas", "encomiendas"):
             columnas = {fila[1] for fila in self.cur.execute(f"PRAGMA table_info({tabla})")}
             if "cliente_nombre" not in columnas:
                 self.cur.execute(f"ALTER TABLE {tabla} ADD COLUMN cliente_nombre TEXT")
             if "vuelo_id" not in columnas:
                 self.cur.execute(f"ALTER TABLE {tabla} ADD COLUMN vuelo_id INTEGER REFERENCES vuelos(id)")
+        AsistenteModelo.crear_tabla_ventas(self.cur)
 
     def id_del_vuelo(self, vuelo):
-        # Dos salidas pueden llamarse V1; la fecha y la hora distinguen el viaje.
+        # Buscamos la salida por destino, avión, fecha y hora
         datos = vuelo.clave()
         fila = self.cur.execute(
             "SELECT id FROM vuelos WHERE destino = ? AND avion = ? AND fecha = ? AND hora = ? "
@@ -76,9 +79,9 @@ class AerodromoModelo:
         )
         return self.cur.lastrowid
 
-    def agregar_reserva(self, vuelo, cliente, asiento, estado):
+    def agregar_reserva(self, vuelo, cliente, asiento, estado, medio_pago):
         with self.con:
-            # Bloqueamos otras escrituras entre la consulta del asiento y el INSERT.
+            # Revisamos y guardamos el asiento juntos para que nadie lo tome entre medio
             self.cur.execute("BEGIN IMMEDIATE")
             vuelo_id = self.id_del_vuelo(vuelo)
             ocupado = self.cur.execute(
@@ -94,9 +97,13 @@ class AerodromoModelo:
                 (numero, vuelo.codigo, cliente.nombre, cliente.rut, asiento, estado, vuelo_id)
             )
             self.agregar_cliente(cliente.nombre, cliente.rut, "No")
+            monto = vuelo.destino.precio_pasaje
+            AsistenteModelo.insertar_venta(
+                self.cur, date.today().isoformat(), monto, 0, monto, medio_pago, "Pasaje", numero
+            )
         return numero
 
-    def agregar_encomienda(self, vuelo, cliente, peso, estado):
+    def agregar_encomienda(self, vuelo, cliente, peso, estado, medio_pago):
         with self.con:
             self.cur.execute("BEGIN IMMEDIATE")
             vuelo_id = self.id_del_vuelo(vuelo)
@@ -114,10 +121,14 @@ class AerodromoModelo:
                 (numero, vuelo.codigo, cliente.nombre, cliente.rut, peso, estado, vuelo_id)
             )
             self.agregar_cliente(cliente.nombre, cliente.rut, "No")
+            monto = vuelo.precio_encomienda(peso)
+            AsistenteModelo.insertar_venta(
+                self.cur, date.today().isoformat(), monto, 0, monto, medio_pago, "Encomienda", numero
+            )
         return numero
 
     def siguiente_folio(self):
-        # Reservas y encomiendas comparten números, incluso si se cancelaron.
+        # Buscamos el folio más alto entre pasajes y encomiendas, contando los cancelados
         mayor = self.cur.execute("""
             SELECT MAX(folio) FROM (
                 SELECT MAX(rowid) AS folio FROM reservas
@@ -136,7 +147,7 @@ class AerodromoModelo:
         return cursor.rowcount == 1
 
     def agregar_cliente(self, nombre, rut, es_personal_emergencias):
-        # Guardamos el cliente en la misma transacción que el pasaje o la encomienda.
+        # El cliente y la operación se guardan juntos
         existe = self.cur.execute("SELECT 1 FROM clientes WHERE rut = ?", (rut,)).fetchone()
         #revisa si ya existe el cliente
         if existe is not None:
@@ -209,6 +220,9 @@ class Vuelo:
 
     def clave(self):
         return self.destino.nombre, self.avion.codigo, self.fecha.isoformat(), self.hora.isoformat()
+
+    def precio_encomienda(self, peso):
+        return round(peso * self.destino.precio_por_kg)
 
     def asientos_libres(self):
         # Liberamos el asiento sin sacar la reserva del historial.
@@ -333,7 +347,7 @@ class Registro(AerodromoModelo):
                     dia, salida = date.fromisoformat(fecha), time.fromisoformat(hora)
                 except ValueError:
                     continue
-                # Una salida fuera del calendario queda disponible para consultar su historial.
+                # Cargamos también los vuelos antiguos para poder consultar sus registros
                 vuelo = Vuelo(codigo, self.destinos[destino], aviones[avion], dia, salida, "historico")
                 self.agregar_vuelo(vuelo)
                 actuales[clave] = vuelo

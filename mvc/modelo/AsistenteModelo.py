@@ -3,7 +3,9 @@ class AsistenteModelo:
     def __init__(self):
         self.con = sqlite3.connect("mvc/data/base_datos.db")
         self.cur = self.con.cursor()
-        self.crear_tablas()
+        with self.con:
+            self.cur.execute("BEGIN IMMEDIATE")
+            self.crear_tablas()
         
     def crear_tablas(self):
         self.cur.execute("""
@@ -24,15 +26,30 @@ class AsistenteModelo:
                 clave INTEGER
             )
         """)
-        self.cur.execute("""
+        self.crear_tabla_ventas(self.cur)
+
+    @staticmethod
+    def crear_tabla_ventas(cursor):
+        cursor.execute("""
             CREATE TABLE IF NOT EXISTS ventas (
                 id INTEGER PRIMARY KEY,
                 fecha_venta TEXT,
                 monto_base REAL,
                 monto_descuento REAL,
                 total REAL,
-                metodo_pago TEXT
+                metodo_pago TEXT,
+                tipo_operacion TEXT,
+                folio_operacion INTEGER
             )
+        """)
+        columnas = {fila[1] for fila in cursor.execute("PRAGMA table_info(ventas)")}
+        if "tipo_operacion" not in columnas:
+            cursor.execute("ALTER TABLE ventas ADD COLUMN tipo_operacion TEXT")
+        if "folio_operacion" not in columnas:
+            cursor.execute("ALTER TABLE ventas ADD COLUMN folio_operacion INTEGER")
+        cursor.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS ventas_por_operacion
+            ON ventas (tipo_operacion, folio_operacion)
         """)
 
     def agregar_sesion(self, cargo, rut, password):
@@ -43,11 +60,22 @@ class AsistenteModelo:
         self.con.commit()
 
     def agregar_venta(self, fecha_venta, monto_base, monto_descuento, total, metodo_pago):
-        self.cur.execute(
-            "INSERT INTO ventas (fecha_venta, monto_base, monto_descuento, total, metodo_pago) VALUES (?,?,?,?,?)",
-            (fecha_venta, monto_base, monto_descuento, total, metodo_pago)
+        with self.con:
+            self.insertar_venta(self.cur, fecha_venta, monto_base, monto_descuento, total, metodo_pago)
+
+    @staticmethod
+    def insertar_venta(
+        cursor, fecha_venta, monto_base, monto_descuento, total, metodo_pago,
+        tipo_operacion=None, folio_operacion=None
+    ):
+        # El método que abrió la transacción decide cuándo confirmar
+        cursor.execute(
+            "INSERT INTO ventas (fecha_venta, monto_base, monto_descuento, total, metodo_pago, "
+            "tipo_operacion, folio_operacion) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (fecha_venta, monto_base, monto_descuento, total, metodo_pago, tipo_operacion, folio_operacion)
         )
-        self.con.commit()
+        if cursor.rowcount != 1:
+            raise sqlite3.IntegrityError("No se insertó la venta")
 
 
 
