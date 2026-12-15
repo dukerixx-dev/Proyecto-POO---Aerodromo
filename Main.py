@@ -5,7 +5,7 @@ import sys
 
 from PySide6 import QtWidgets
 # Importamos las clases a usar en main
-from mvc.modelo.AerodromoModelo import Destino, AerodromoModelo
+from mvc.modelo.AerodromoModelo import Destino
 from mvc.modelo.AerodromoModelo import Avion 
 from mvc.modelo.AerodromoModelo import Vuelo
 from mvc.modelo.AerodromoModelo import Registro
@@ -83,6 +83,7 @@ if __name__ == "__main__":
     asistente_modelo = AsistenteModelo()
     registro = Registro()
     cargar_vuelos(registro)
+    registro.cargar_operaciones()
 
     app = QtWidgets.QApplication(sys.argv)
     sesion = VentanaSesion(registro)

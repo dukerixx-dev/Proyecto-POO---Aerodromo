@@ -1,4 +1,6 @@
 from pathlib import Path
+import sqlite3
+
 from PySide6 import QtCore, QtUiTools, QtWidgets
 from mvc.modelo.AerodromoModelo import AerodromoModelo, Cliente, Encomienda, Reserva
 
@@ -152,18 +154,17 @@ class VentanaAsistente:
     def registrar_pasaje(self):
         ventana = self.ventana
         vuelo = self.vuelo_pasaje
-        aerodromo_registro = AerodromoModelo()
         if vuelo is None:
             return
 
-        rut = ventana.campoRutPasajero.text().strip()   #saqué el strip porque el '-' era clave para las validaciones de rut
+        rut = ventana.campoRutPasajero.text().strip()
         nombre = ventana.campoPasajero.text().strip()
         asientos = ventana.listaAsientos.selectedItems()
         if not rut or not nombre or not asientos:
             ventana.labelAyudaPasajes.setText("Ingresa el RUT, el nombre y elige un asiento.")
             return
-        if aerodromo_registro.validacion_rut(rut) == False:
-            ventana.labelAyudaPasajes.setText("Ingreso de RUT invalido, intente otra vez")
+        if not AerodromoModelo.validacion_rut(rut):
+            ventana.labelAyudaPasajes.setText("RUT inválido. Usa el formato sin puntos y con guion.")
             return
         asiento = asientos[0].text()
         # Revisamos el asiento al confirmar por si se ocupó después de mostrarlo.
@@ -173,11 +174,17 @@ class VentanaAsistente:
             return
 
         cliente = Cliente(rut, nombre, False)
-        print(rut)
-        aerodromo_registro.agregar_cliente(nombre, rut, "No")
-        numero = self.registro.siguiente_folio() #el 'id' de SqlLite funciona bien para esto tambien
+        try:
+            numero = self.registro.agregar_reserva(vuelo, cliente, asiento, "confirmada")
+        except sqlite3.Error:
+            ventana.labelAyudaPasajes.setText("No se pudo guardar el pasaje. Intenta de nuevo.")
+            return
+        if numero is None:
+            ventana.labelAyudaPasajes.setText("Ese asiento ya está ocupado. Vuelve a buscar el vuelo.")
+            return
+
+        # Actualizamos el vuelo solo cuando SQLite confirma el guardado.
         vuelo.reservas.append(Reserva(numero, vuelo.codigo, cliente, asiento, "confirmada"))
-        aerodromo_registro.agregar_reserva(vuelo.codigo, cliente.nombre, cliente.rut, asiento, "confirmada")
         ventana.campoRutPasajero.clear()
         ventana.campoPasajero.clear()
         self.buscar_pasajes()
@@ -253,7 +260,6 @@ class VentanaAsistente:
     def registrar_encomienda(self):
         ventana = self.ventana
         vuelo = self.vuelo_encomienda
-        aerodromo_registro = AerodromoModelo()
         if vuelo is None:
             return
 
@@ -268,14 +274,20 @@ class VentanaAsistente:
         if not rut or not nombre:
             ventana.labelAyudaEncomiendas.setText("Ingresa el RUT y el nombre del remitente.")
             return
-        if aerodromo_registro.validacion_rut(rut) == False:
-            ventana.labelAyudaPasajes.setText("Ingreso de RUT invalido, intente otra vez")
+        if not AerodromoModelo.validacion_rut(rut):
+            ventana.labelAyudaEncomiendas.setText("RUT inválido. Usa el formato sin puntos y con guion.")
             return
         cliente = Cliente(rut, nombre, False)
-        aerodromo_registro.agregar_cliente(nombre, rut, False)
-        numero = self.registro.siguiente_folio()
+        try:
+            numero = self.registro.agregar_encomienda(vuelo, cliente, peso, "registrada")
+        except sqlite3.Error:
+            ventana.labelAyudaEncomiendas.setText("No se pudo guardar la encomienda. Intenta de nuevo.")
+            return
+        if numero is None:
+            ventana.labelAyudaEncomiendas.setText("La carga libre cambió. Vuelve a buscar el vuelo.")
+            return
+
         vuelo.encomiendas.append(Encomienda(numero, vuelo.codigo, cliente, peso, "registrada"))
-        aerodromo_registro.agregar_encomienda(vuelo.codigo, cliente.nombre, cliente.rut, peso, "registrada")
         ventana.campoRutRemitente.clear()
         ventana.campoRemitente.clear()
         self.buscar_encomiendas()
@@ -300,11 +312,12 @@ class VentanaAsistente:
                 continue
             if tipo != "Todos" and tipo != operacion_tipo:
                 continue
-            if destino != "Todos" and destino != vuelo.destino.nombre:
+            nombre_destino = vuelo.destino.nombre if vuelo else "Vuelo sin identificar"
+            if destino != "Todos" and destino != nombre_destino:
                 continue
             self.filas_registros.append((operacion_tipo, vuelo, operacion))
-            filas.append((operacion.numero, operacion_tipo, vuelo.destino.nombre,
-                        operacion.estado.capitalize()))
+            filas.append((operacion.numero, operacion_tipo, nombre_destino,
+                        (operacion.estado or "sin estado").capitalize()))
 
         self.llenar_tabla(ventana.tablaRegistros, filas)
         self.cambiar_fila_registro()
@@ -324,22 +337,29 @@ class VentanaAsistente:
         if fila < 0:
             return
         tipo, vuelo, operacion = self.filas_registros[fila]
-        self.registro_elegido = operacion
+        self.registro_elegido = (tipo, operacion)
+        if vuelo is None:
+            salida = f"Vuelo sin identificar · Código anterior: {operacion.codigo_vuelo or '—'}"
+        else:
+            salida = f"{vuelo.destino.nombre} · {self.fecha_y_hora(vuelo)} · {vuelo.codigo}"
         detalle = (
-            f"{tipo} · Folio {operacion.numero} · {operacion.estado.capitalize()}\n"
-            f"{vuelo.destino.nombre} · {self.fecha_y_hora(vuelo)} · {vuelo.codigo}\n"
+            f"{tipo} · Folio {operacion.numero} · {(operacion.estado or 'sin estado').capitalize()}\n"
+            f"{salida}\n"
             f"{operacion.cliente.nombre} · {operacion.cliente.rut}\n"
         )
         if tipo == "Pasaje":
             detalle += f"Asiento {operacion.asiento}"
         else:
-            detalle += f"Peso: {operacion.peso_kg:g} kg"
+            peso = operacion.peso_kg
+            detalle += "Peso sin registrar" if peso is None else f"Peso: {self.formato.toString(peso)} kg"
         ventana.labelDetalleRegistro.setText(detalle)
         ventana.botonCancelarRegistro.setEnabled(operacion.estado != "cancelada")
 
     def cancelar_registro(self):
-        operacion = self.registro_elegido
-        if operacion is None or operacion.estado == "cancelada":
+        if self.registro_elegido is None:
+            return
+        tipo, operacion = self.registro_elegido
+        if operacion.estado == "cancelada":
             return
         respuesta = QtWidgets.QMessageBox.question(
             self.ventana, "Cancelar operación", f"¿Cancelar el folio {operacion.numero}?",
@@ -347,6 +367,16 @@ class VentanaAsistente:
             QtWidgets.QMessageBox.StandardButton.No,
         )
         if respuesta != QtWidgets.QMessageBox.StandardButton.Yes:
+            return
+
+        try:
+            guardada = self.registro.cancelar_operacion(tipo, operacion.numero)
+        except sqlite3.Error:
+            ventana = self.ventana
+            ventana.labelDetalleRegistro.setText("No se pudo guardar la cancelación. Intenta de nuevo.")
+            return
+        if not guardada:
+            self.ventana.labelDetalleRegistro.setText("No se encontró el folio para cancelar.")
             return
 
         # Cambiamos el estado para que el folio siga visible en el historial.

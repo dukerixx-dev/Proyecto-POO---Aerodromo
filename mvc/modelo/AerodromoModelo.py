@@ -1,9 +1,16 @@
+from datetime import date, time
+import re
 import sqlite3
+
+
 class AerodromoModelo:
     def __init__(self):
         self.con = sqlite3.connect("mvc/data/base_datos.db")
         self.cur = self.con.cursor()
-        self.crear_tabla()
+        with self.con:
+            self.cur.execute("BEGIN IMMEDIATE")
+            self.crear_tabla()
+
     def crear_tabla(self):
         self.cur.execute("""
             CREATE TABLE IF NOT EXISTS vuelos (
@@ -22,17 +29,19 @@ class AerodromoModelo:
                 cliente_nombre TEXT,
                 cliente_rut TEXT,
                 asiento TEXT,
-                estado TEXT
+                estado TEXT,
+                vuelo_id INTEGER REFERENCES vuelos(id)
             )
         """)
         self.cur.execute("""
             CREATE TABLE IF NOT EXISTS encomiendas (
                 numero INTEGER PRIMARY KEY,
-                codigo_vuelo TEXT
+                codigo_vuelo TEXT,
                 cliente_nombre TEXT,
                 cliente_rut TEXT,
-                peso INTEGER,
-                estado TEXT
+                peso REAL,
+                estado TEXT,
+                vuelo_id INTEGER REFERENCES vuelos(id)
             )
         """)
         self.cur.execute("""
@@ -44,41 +53,101 @@ class AerodromoModelo:
                 es_personal_de_emergencias TEXT
             )
         """)
+        # Las bases anteriores conservan sus filas y su folio original.
+        for tabla in ("reservas", "encomiendas"):
+            columnas = {fila[1] for fila in self.cur.execute(f"PRAGMA table_info({tabla})")}
+            if "cliente_nombre" not in columnas:
+                self.cur.execute(f"ALTER TABLE {tabla} ADD COLUMN cliente_nombre TEXT")
+            if "vuelo_id" not in columnas:
+                self.cur.execute(f"ALTER TABLE {tabla} ADD COLUMN vuelo_id INTEGER REFERENCES vuelos(id)")
 
-    def agregar_vuelo(self, codigo, destino, avion, fecha, hora):
+    def id_del_vuelo(self, vuelo):
+        # Dos salidas pueden llamarse V1; la fecha y la hora distinguen el viaje.
+        datos = vuelo.clave()
+        fila = self.cur.execute(
+            "SELECT id FROM vuelos WHERE destino = ? AND avion = ? AND fecha = ? AND hora = ? "
+            "ORDER BY id LIMIT 1", datos
+        ).fetchone()
+        if fila is not None:
+            return fila[0]
         self.cur.execute(
-            "INSERT INTO vuelos (codigo, destino, avion, fecha, hora) VALUES (?,?,?,?,?)",
-            (codigo, destino, avion, fecha, hora)
+            "INSERT INTO vuelos (codigo, destino, avion, fecha, hora) VALUES (?, ?, ?, ?, ?)",
+            (vuelo.codigo, *datos)
         )
-        self.con.commit()
+        return self.cur.lastrowid
 
-    def agregar_reserva(self, codigo_vuelo, cliente_nombre, cliente_rut, asiento, estado):
-        self.cur.execute(
-            "INSERT INTO reservas (codigo_vuelo, cliente_nombre, cliente_rut, asiento, estado) VALUES (?,?,?,?,?)",
-            (codigo_vuelo, cliente_nombre, cliente_rut, asiento, estado)
-        )
-        self.con.commit()
+    def agregar_reserva(self, vuelo, cliente, asiento, estado):
+        with self.con:
+            # Bloqueamos otras escrituras entre la consulta del asiento y el INSERT.
+            self.cur.execute("BEGIN IMMEDIATE")
+            vuelo_id = self.id_del_vuelo(vuelo)
+            ocupado = self.cur.execute(
+                "SELECT 1 FROM reservas WHERE vuelo_id = ? AND asiento = ? "
+                "AND estado IS NOT 'cancelada'", (vuelo_id, asiento)
+            ).fetchone()
+            if ocupado is not None:
+                return None
+            numero = self.siguiente_folio()
+            self.cur.execute(
+                "INSERT INTO reservas (rowid, codigo_vuelo, cliente_nombre, cliente_rut, asiento, estado, vuelo_id) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (numero, vuelo.codigo, cliente.nombre, cliente.rut, asiento, estado, vuelo_id)
+            )
+            self.agregar_cliente(cliente.nombre, cliente.rut, "No")
+        return numero
 
-    def agregar_encomienda(self, codigo_vuelo, cliente_nombre, cliente_rut, peso, estado):
-        self.cur.execute(
-            "INSERT INTO encomiendas (codigo_vuelo, cliente_nombre, cliente_rut, peso, estado) VALUES (?,?,?,?)",
-            (codigo_vuelo, cliente_nombre, cliente_rut, peso, estado)
-        )
-        self.con.commit()
+    def agregar_encomienda(self, vuelo, cliente, peso, estado):
+        with self.con:
+            self.cur.execute("BEGIN IMMEDIATE")
+            vuelo_id = self.id_del_vuelo(vuelo)
+            ocupada = self.cur.execute(
+                "SELECT COALESCE(SUM(peso), 0) FROM encomiendas "
+                "WHERE vuelo_id = ? AND estado IS NOT 'cancelada'", (vuelo_id,)
+            ).fetchone()[0]
+            disponible = round(vuelo.avion.capacidad_carga_kg - ocupada, 2)
+            if not 0 < peso <= disponible:
+                return None
+            numero = self.siguiente_folio()
+            self.cur.execute(
+                "INSERT INTO encomiendas (rowid, codigo_vuelo, cliente_nombre, cliente_rut, peso, estado, vuelo_id) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (numero, vuelo.codigo, cliente.nombre, cliente.rut, peso, estado, vuelo_id)
+            )
+            self.agregar_cliente(cliente.nombre, cliente.rut, "No")
+        return numero
+
+    def siguiente_folio(self):
+        # Reservas y encomiendas comparten números, incluso si se cancelaron.
+        mayor = self.cur.execute("""
+            SELECT MAX(folio) FROM (
+                SELECT MAX(rowid) AS folio FROM reservas
+                UNION ALL
+                SELECT MAX(rowid) AS folio FROM encomiendas
+            )
+        """).fetchone()[0]
+        return (mayor or 0) + 1
+
+    def cancelar_operacion(self, tipo, numero):
+        tabla = {"Pasaje": "reservas", "Encomienda": "encomiendas"}[tipo]
+        with self.con:
+            cursor = self.cur.execute(
+                f"UPDATE {tabla} SET estado = 'cancelada' WHERE rowid = ?", (numero,)
+            )
+        return cursor.rowcount == 1
 
     def agregar_cliente(self, nombre, rut, es_personal_emergencias):
-        self.cur.execute("SELECT rut FROM clientes")
+        # Guardamos el cliente en la misma transacción que el pasaje o la encomienda.
+        existe = self.cur.execute("SELECT 1 FROM clientes WHERE rut = ?", (rut,)).fetchone()
         #revisa si ya existe el cliente
-        for rut_db in self.cur.fetchall():
-            if rut_db[0] == rut:
-                self.actualizar_cliente(rut)
-                return 
+        if existe is not None:
+            self.actualizar_cliente(rut)
+            return
         #agrega el cliente
         self.cur.execute(
             "INSERT INTO clientes (nombre, rut, vuelos_hechos, es_personal_de_emergencias) VALUES (?,?,?,?)",
             (nombre, rut, 0, es_personal_emergencias)
         )
-        self.con.commit()
+
     def actualizar_cliente(self, rut: str):
         self.cur.execute("""
             UPDATE clientes
@@ -86,10 +155,12 @@ class AerodromoModelo:
             WHERE rut = ?
         """, (rut,)
         )
-        self.con.commit()
 
     @staticmethod
     def validacion_rut(rut) -> bool:
+        if not re.fullmatch(r"[0-9]{1,8}-[0-9kK]", rut):
+            return False
+
         suma = 0
         multi = 2
         posicion_rut_preguion = len(rut)-3
@@ -110,30 +181,23 @@ class AerodromoModelo:
             digito_verificador = "k"
 
         # evaluacion del digito verificador
-        if not(rut[-1] == str(digito_verificador)):
-            print("Ingreso de rut invalido!")
-            return False
-        else:
-            print("Ingreso de rut valido!")
+        return rut[-1].lower() == str(digito_verificador)
 
-class Avion(AerodromoModelo):
+class Avion:
     def __init__(self, codigo, modelo, capacidad_pasajeros, capacidad_carga_kg):
-        super().__init__()
         self.codigo = codigo
         self.modelo = modelo
         self.capacidad_pasajeros = capacidad_pasajeros
         self.capacidad_carga_kg = capacidad_carga_kg
 
-class Destino(AerodromoModelo):
+class Destino:
     def __init__(self, nombre, precio_pasaje, precio_por_kg):
-        super().__init__()
         self.nombre = nombre
         self.precio_pasaje = precio_pasaje
         self.precio_por_kg = precio_por_kg
 
-class Vuelo(AerodromoModelo):
+class Vuelo:
     def __init__(self, codigo, destino, avion, fecha, hora, estado):
-        super().__init__()
         self.codigo = codigo
         self.destino = destino
         self.avion = avion
@@ -142,6 +206,9 @@ class Vuelo(AerodromoModelo):
         self.estado = estado
         self.reservas = []
         self.encomiendas = []
+
+    def clave(self):
+        return self.destino.nombre, self.avion.codigo, self.fecha.isoformat(), self.hora.isoformat()
 
     def asientos_libres(self):
         # Liberamos el asiento sin sacar la reserva del historial.
@@ -164,48 +231,34 @@ class Vuelo(AerodromoModelo):
         )
         return max(0, round(self.avion.capacidad_carga_kg - ocupada, 2))
 
-class Cliente(AerodromoModelo): 
+class Cliente:
     def __init__(self, rut: str, nombre: str, es_personal_emergencia: bool):
-        super().__init__()
         self.rut = rut
         self.nombre = nombre
         self.es_personal_emergencia = es_personal_emergencia 
 
-class Reserva(AerodromoModelo):
+class Reserva:
     def __init__(self, numero, codigo_vuelo, cliente, asiento, estado):
-        super().__init__()
         self.numero = numero
         self.codigo_vuelo = codigo_vuelo
         self.cliente = cliente
         self.asiento = asiento
         self.estado = estado
-    def agregar_reserva(self):
-        self.cur.execute(
-            "INSERT INTO TABLE reservas VALUES (?, ?, ?, ?, ?)",
-            (self.id ,self.codigo_vuelo, self.cliente, self.asiento, self.estado)
-        ) 
-        self.con.commit()
 
-class Encomienda(AerodromoModelo):
+class Encomienda:
     def __init__(self, numero: int, codigo_vuelo: str, Cliente, peso_kg: float, estado: str):
-        super().__init__()
         self.numero = numero
         self.codigo_vuelo = codigo_vuelo
         self.cliente = Cliente
         self.peso_kg = peso_kg
         self.estado = estado
-    def agregar_encomienda(self):
-        self.cur.execute(
-            "INSERT INTO TABLE reservas VALUES (?, ?, ?, ?, ?)",
-            (self.id ,self.codigo_vuelo, self.cliente, self.peso_kg, self.estado)
-        ) 
-        self.con.commit()
 
 class Registro(AerodromoModelo):
     def __init__(self):
         super().__init__()
         self.vuelos = []
         self.ventas = []
+        self.operaciones_sin_vuelo = []
         #guarda el destino y el avion en un diccionario para poder acceder a ellos por su nombre 
         self.destino = {}
         self.aviones = {}
@@ -229,7 +282,7 @@ class Registro(AerodromoModelo):
         # Y luego retornamos esa lista con los vuelos encontrados aun asi quede vacia
 
     def operaciones(self):
-        operaciones = []
+        operaciones = list(self.operaciones_sin_vuelo)
         for vuelo in self.vuelos:
             for reserva in vuelo.reservas:
                 operaciones.append(("Pasaje", vuelo, reserva))
@@ -237,7 +290,53 @@ class Registro(AerodromoModelo):
                 operaciones.append(("Encomienda", vuelo, encomienda))
         return operaciones
 
-    def siguiente_folio(self):
-        # Un folio cancelado ya se usó y no se puede asignar de nuevo.
-        folios = (operacion.numero for _, _, operacion in self.operaciones())
-        return max(folios, default=0) + 1
+    def cargar_operaciones(self):
+        with self.con:
+            self.cur.execute("BEGIN")
+            vuelos_por_id = self.recuperar_vuelos()
+            self.operaciones_sin_vuelo.clear()
+            for vuelo in self.vuelos:
+                vuelo.reservas.clear()
+                vuelo.encomiendas.clear()
+
+            nombres = dict(self.cur.execute(
+                "SELECT rut, MIN(nombre) FROM clientes GROUP BY rut HAVING COUNT(DISTINCT nombre) = 1"
+            ))
+            for tipo, tabla, detalle, clase in (
+                ("Pasaje", "reservas", "asiento", Reserva),
+                ("Encomienda", "encomiendas", "peso", Encomienda),
+            ):
+                filas = self.cur.execute(
+                    f"SELECT rowid, codigo_vuelo, cliente_nombre, cliente_rut, {detalle}, estado, vuelo_id FROM {tabla}"
+                ).fetchall()
+                for numero, codigo, nombre, rut, valor, estado, vuelo_id in filas:
+                    cliente = Cliente(rut, nombre or nombres.get(rut, "Cliente sin nombre"), False)
+                    operacion = clase(numero, codigo, cliente, valor, estado)
+                    vuelo = vuelos_por_id.get(vuelo_id)
+                    if vuelo is None:
+                        self.operaciones_sin_vuelo.append((tipo, None, operacion))
+                    elif tipo == "Pasaje":
+                        vuelo.reservas.append(operacion)
+                    else:
+                        vuelo.encomiendas.append(operacion)
+
+    def recuperar_vuelos(self):
+        actuales = {vuelo.clave(): vuelo for vuelo in self.vuelos}
+        aviones = {avion.codigo: avion for avion in self.aviones.values()}
+        vuelos_por_id = {}
+        filas = self.cur.execute("SELECT id, codigo, destino, avion, fecha, hora FROM vuelos").fetchall()
+        for vuelo_id, codigo, destino, avion, fecha, hora in filas:
+            clave = (destino, avion, fecha, hora)
+            vuelo = actuales.get(clave)
+            if vuelo is None and destino in self.destinos and avion in aviones and fecha and hora:
+                try:
+                    dia, salida = date.fromisoformat(fecha), time.fromisoformat(hora)
+                except ValueError:
+                    continue
+                # Una salida fuera del calendario queda disponible para consultar su historial.
+                vuelo = Vuelo(codigo, self.destinos[destino], aviones[avion], dia, salida, "historico")
+                self.agregar_vuelo(vuelo)
+                actuales[clave] = vuelo
+            if vuelo is not None:
+                vuelos_por_id[vuelo_id] = vuelo
+        return vuelos_por_id
