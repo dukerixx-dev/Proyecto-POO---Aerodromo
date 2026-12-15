@@ -5,6 +5,7 @@ import sqlite3
 from PySide6 import QtCore, QtUiTools
 
 from mvc.vista.asistente import VentanaAsistente
+from mvc.vista.gerente import VentanaGerente
 
 
 CARPETA_VISTA = Path(__file__).resolve().parent
@@ -61,7 +62,8 @@ class VentanaSesion:
             self.asistente = VentanaAsistente(self.registro)
             nueva_ventana = self.asistente.ventana
         elif cargo == "gerente":
-            nueva_ventana = self.cargar_formulario("gerencia.ui")
+            self.gerente = VentanaGerente(self.registro)
+            nueva_ventana = self.gerente.ventana
         else:
             aviso.setText("La cuenta no tiene un cargo habilitado.")
             return

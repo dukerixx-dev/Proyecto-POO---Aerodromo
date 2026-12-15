@@ -167,6 +167,8 @@ class AerodromoModelo:
         """, (rut,)
         )
 
+    
+
     @staticmethod
     def validacion_rut(rut) -> bool:
         if not re.fullmatch(r"[0-9]{1,8}-[0-9kK]", rut):
@@ -193,6 +195,102 @@ class AerodromoModelo:
 
         # evaluacion del digito verificador
         return rut[-1].lower() == str(digito_verificador)
+
+class Registro(AerodromoModelo):
+    def __init__(self):
+        super().__init__()
+        self.vuelos = []
+        self.ventas = []
+        self.operaciones_sin_vuelo = []
+        #guarda el destino y el avion en un diccionario para poder acceder a ellos por su nombre 
+        self.destino = {}
+        self.aviones = {}
+    # Dejé cada registro con su propia lista vacia
+
+    def agregar_vuelo(self, vuelo):
+        self.vuelos.append(vuelo)
+
+    def buscar_por_destino(self, nombre):
+        # El .strip() fue una forma de eliminar espacios/tabulaciones 
+        # El .lower() fue una forma de hacer que automaticamente transforme a minusculas todo
+        # De tal manera que no importa como el usuario escriba el nombre del destino
+        nombre_buscado = nombre.strip().lower()
+
+        encontrados = []
+        for vuelo in self.vuelos:
+            if vuelo.destino.nombre.lower() == nombre_buscado:
+                encontrados.append(vuelo)
+        return encontrados
+        # Con esto hacemos un recorrido por todos los vuelos para poder guardar las coincidencias en otra lista
+        # Y luego retornamos esa lista con los vuelos encontrados aun asi quede vacia
+
+    def operaciones(self):
+        operaciones = list(self.operaciones_sin_vuelo)
+        for vuelo in self.vuelos:
+            for reserva in vuelo.reservas:
+                operaciones.append(("Pasaje", vuelo, reserva))
+            for encomienda in vuelo.encomiendas:
+                operaciones.append(("Encomienda", vuelo, encomienda))
+        return operaciones
+
+    def recuperar_vuelos(self):
+        actuales = {vuelo.clave(): vuelo for vuelo in self.vuelos}
+        aviones = {avion.codigo: avion for avion in self.aviones.values()}
+        vuelos_por_id = {}
+        filas = self.cur.execute("SELECT id, codigo, destino, avion, fecha, hora FROM vuelos").fetchall()
+        for vuelo_id, codigo, destino, avion, fecha, hora in filas:
+            clave = (destino, avion, fecha, hora)
+            vuelo = actuales.get(clave)
+            if vuelo is None and destino in self.destinos and avion in aviones and fecha and hora:
+                try:
+                    dia, salida = date.fromisoformat(fecha), time.fromisoformat(hora)
+                except ValueError:
+                    continue
+                # Cargamos también los vuelos antiguos para poder consultar sus registros
+                vuelo = Vuelo(codigo, self.destinos[destino], aviones[avion], dia, salida, "historico")
+                self.agregar_vuelo(vuelo)
+                actuales[clave] = vuelo
+            if vuelo is not None:
+                vuelos_por_id[vuelo_id] = vuelo
+        return vuelos_por_id
+
+    def buscar_total_vendido_diario(self, fecha_ingresada):
+        total_vendido = 0
+        ventas_fecha_db = self.cur.execute("SELECT fecha_ventas FROM ventas")
+        for ventas_hechas in ventas_fecha_db.fetchall():
+            if fecha_ingresada == ventas_hechas[0]:
+                total_vendido =
+
+
+    def cargar_operaciones(self):
+        with self.con:
+            self.cur.execute("BEGIN")
+            vuelos_por_id = self.recuperar_vuelos()
+            self.operaciones_sin_vuelo.clear()
+            for vuelo in self.vuelos:
+                vuelo.reservas.clear()
+                vuelo.encomiendas.clear()
+
+            nombres = dict(self.cur.execute(
+                "SELECT rut, MIN(nombre) FROM clientes GROUP BY rut HAVING COUNT(DISTINCT nombre) = 1"
+            ))
+            for tipo, tabla, detalle, clase in (
+                ("Pasaje", "reservas", "asiento", Reserva),
+                ("Encomienda", "encomiendas", "peso", Encomienda),
+            ):
+                filas = self.cur.execute(
+                    f"SELECT rowid, codigo_vuelo, cliente_nombre, cliente_rut, {detalle}, estado, vuelo_id FROM {tabla}"
+                ).fetchall()
+                for numero, codigo, nombre, rut, valor, estado, vuelo_id in filas:
+                    cliente = Cliente(rut, nombre or nombres.get(rut, "Cliente sin nombre"), False)
+                    operacion = clase(numero, codigo, cliente, valor, estado)
+                    vuelo = vuelos_por_id.get(vuelo_id)
+                    if vuelo is None:
+                        self.operaciones_sin_vuelo.append((tipo, None, operacion))
+                    elif tipo == "Pasaje":
+                        vuelo.reservas.append(operacion)
+                    else:
+                        vuelo.encomiendas.append(operacion)
 
 class Avion:
     def __init__(self, codigo, modelo, capacidad_pasajeros, capacidad_carga_kg):
@@ -266,91 +364,3 @@ class Encomienda:
         self.cliente = Cliente
         self.peso_kg = peso_kg
         self.estado = estado
-
-class Registro(AerodromoModelo):
-    def __init__(self):
-        super().__init__()
-        self.vuelos = []
-        self.ventas = []
-        self.operaciones_sin_vuelo = []
-        #guarda el destino y el avion en un diccionario para poder acceder a ellos por su nombre 
-        self.destino = {}
-        self.aviones = {}
-    # Dejé cada registro con su propia lista vacia
-
-    def agregar_vuelo(self, vuelo):
-        self.vuelos.append(vuelo)
-
-    def buscar_por_destino(self, nombre):
-        # El .strip() fue una forma de eliminar espacios/tabulaciones 
-        # El .lower() fue una forma de hacer que automaticamente transforme a minusculas todo
-        # De tal manera que no importa como el usuario escriba el nombre del destino
-        nombre_buscado = nombre.strip().lower()
-
-        encontrados = []
-        for vuelo in self.vuelos:
-            if vuelo.destino.nombre.lower() == nombre_buscado:
-                encontrados.append(vuelo)
-        return encontrados
-        # Con esto hacemos un recorrido por todos los vuelos para poder guardar las coincidencias en otra lista
-        # Y luego retornamos esa lista con los vuelos encontrados aun asi quede vacia
-
-    def operaciones(self):
-        operaciones = list(self.operaciones_sin_vuelo)
-        for vuelo in self.vuelos:
-            for reserva in vuelo.reservas:
-                operaciones.append(("Pasaje", vuelo, reserva))
-            for encomienda in vuelo.encomiendas:
-                operaciones.append(("Encomienda", vuelo, encomienda))
-        return operaciones
-
-    def cargar_operaciones(self):
-        with self.con:
-            self.cur.execute("BEGIN")
-            vuelos_por_id = self.recuperar_vuelos()
-            self.operaciones_sin_vuelo.clear()
-            for vuelo in self.vuelos:
-                vuelo.reservas.clear()
-                vuelo.encomiendas.clear()
-
-            nombres = dict(self.cur.execute(
-                "SELECT rut, MIN(nombre) FROM clientes GROUP BY rut HAVING COUNT(DISTINCT nombre) = 1"
-            ))
-            for tipo, tabla, detalle, clase in (
-                ("Pasaje", "reservas", "asiento", Reserva),
-                ("Encomienda", "encomiendas", "peso", Encomienda),
-            ):
-                filas = self.cur.execute(
-                    f"SELECT rowid, codigo_vuelo, cliente_nombre, cliente_rut, {detalle}, estado, vuelo_id FROM {tabla}"
-                ).fetchall()
-                for numero, codigo, nombre, rut, valor, estado, vuelo_id in filas:
-                    cliente = Cliente(rut, nombre or nombres.get(rut, "Cliente sin nombre"), False)
-                    operacion = clase(numero, codigo, cliente, valor, estado)
-                    vuelo = vuelos_por_id.get(vuelo_id)
-                    if vuelo is None:
-                        self.operaciones_sin_vuelo.append((tipo, None, operacion))
-                    elif tipo == "Pasaje":
-                        vuelo.reservas.append(operacion)
-                    else:
-                        vuelo.encomiendas.append(operacion)
-
-    def recuperar_vuelos(self):
-        actuales = {vuelo.clave(): vuelo for vuelo in self.vuelos}
-        aviones = {avion.codigo: avion for avion in self.aviones.values()}
-        vuelos_por_id = {}
-        filas = self.cur.execute("SELECT id, codigo, destino, avion, fecha, hora FROM vuelos").fetchall()
-        for vuelo_id, codigo, destino, avion, fecha, hora in filas:
-            clave = (destino, avion, fecha, hora)
-            vuelo = actuales.get(clave)
-            if vuelo is None and destino in self.destinos and avion in aviones and fecha and hora:
-                try:
-                    dia, salida = date.fromisoformat(fecha), time.fromisoformat(hora)
-                except ValueError:
-                    continue
-                # Cargamos también los vuelos antiguos para poder consultar sus registros
-                vuelo = Vuelo(codigo, self.destinos[destino], aviones[avion], dia, salida, "historico")
-                self.agregar_vuelo(vuelo)
-                actuales[clave] = vuelo
-            if vuelo is not None:
-                vuelos_por_id[vuelo_id] = vuelo
-        return vuelos_por_id
