@@ -76,9 +76,10 @@ def __eliminar_tabla():
     con_base_datos.commit()
 
 def __eliminar_filas():
-    cur_base_datos.execute("DELETE FROM clientes WHERE nombre = 'jorge 67'")
-    cur_base_datos.execute("DELETE FROM reservas WHERE cliente_nombre = 'jorge 67'")
-    cur_base_datos.execute("DELETE FROM sesion WHERE password = '6767'")
+    cur_base_datos.execute("DELETE FROM ventas")
+    cur_base_datos.execute("DELETE FROM vuelos")
+    cur_base_datos.execute("DELETE FROM reservas")
+    cur_base_datos.execute("DELETE FROM encomiendas")
     con_base_datos.commit()
 
 

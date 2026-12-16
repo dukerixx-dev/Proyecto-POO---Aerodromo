@@ -14,31 +14,35 @@ class VentanaGerente:
 
     def preparar_pantalla(self):
         ventana = self.ventana
-
         ventana.fechaResumen.setDate(QtCore.QDate.currentDate())
 
+        for tabla in (ventana.tablaDisponibilidadResumen, ventana.tablaVuelosEnServicio):
+            tabla.setSortingEnabled(False)
+            tabla.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
+            tabla.horizontalHeader().setSectionResizeMode(
+                QtWidgets.QHeaderView.ResizeMode.Stretch
+            )
+
         ventana.botonConsultarResumen.clicked.connect(self.mostrar_resumen_diario)
-        ventana.botonConsultarDisponibilidad.clicked.connect(self.consultar_resumen)
+
+        #ventana.botonConsultarDisponibilidad.clicked.connect(self.consultar_disponibilidad)
         ventana.checkEstadoEmergencia.toggled
 
     def mostrar_resumen_diario(self):
-        fecha_ingresada = self.fechaResumen.date().toPython()
-        cur_db = self.registro.self.cur
-        #total vendido
-        #if fecha_vuelo_db == fecha_ingresada
+        fecha_ingresada = str(self.ventana.fechaResumen.date().toPython())
+
+        total_vendido = self.registro.buscar_ventas_totales_diarias(fecha_ingresada)
+        self.ventana.labelVentasDiarias.setText(total_vendido)
         
-                
+        pasajes_vendidos = self.registro.buscar_pasajes_diarios_vendidos(fecha_ingresada)
+        self.ventana.labelPasajesVendidos.setText(pasajes_vendidos)
 
-        #pasajes vendidos
-        #if fecha_pasaje == fecha_ingresada
-            #contar SELECT 
-            #fetchall
+        encomiendas_recibidas = self.registro.buscar_encomiendas_diarias_recibidas(fecha_ingresada)
+        self.ventana.labelEncomiendasRecibidas.setText(encomiendas_recibidas)
 
-        #encomiendas recibidas
-        #if fecha_encomienda == fecha_ingresada
-
-        #vuelos en servicio
-        #a que se refiere?, que estan en vuelo o no?
+        #vuelos en servicio, osea, los vuelos que estan programados o confirmados
+        vuelos_confirmados = self.registro.buscar_vuelos_confirmados(fecha_ingresada)
+        self.ventana.labelVuelosEnServicio.setText(vuelos_confirmados)
 
         #tabla disponibilidad por vuelo
 

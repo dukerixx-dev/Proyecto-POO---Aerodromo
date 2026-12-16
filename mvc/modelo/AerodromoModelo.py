@@ -20,6 +20,7 @@ class AerodromoModelo:
                 codigo TEXT,
                 destino TEXT,
                 avion TEXT,
+                estado TEXT,
                 fecha TEXT,
                 hora TEXT
             )
@@ -62,6 +63,11 @@ class AerodromoModelo:
                 self.cur.execute(f"ALTER TABLE {tabla} ADD COLUMN cliente_nombre TEXT")
             if "vuelo_id" not in columnas:
                 self.cur.execute(f"ALTER TABLE {tabla} ADD COLUMN vuelo_id INTEGER REFERENCES vuelos(id)")
+        for tabla in ("vuelos",):
+            columnas = {fila[1] for fila in self.cur.execute(f"PRAGMA table_info({tabla})")}
+            if "estado" not in columnas:
+                self.cur.execute(f"ALTER TABLE {tabla} ADD COLUMN estado TEXT")
+                
         AsistenteModelo.crear_tabla_ventas(self.cur)
 
     def id_del_vuelo(self, vuelo):
@@ -74,8 +80,8 @@ class AerodromoModelo:
         if fila is not None:
             return fila[0]
         self.cur.execute(
-            "INSERT INTO vuelos (codigo, destino, avion, fecha, hora) VALUES (?, ?, ?, ?, ?)",
-            (vuelo.codigo, *datos)
+            "INSERT INTO vuelos (codigo, destino, avion, fecha, hora, estado) VALUES (?, ?, ?, ?, ?, ?)",
+            (vuelo.codigo, *datos, vuelo.estado)
         )
         return self.cur.lastrowid
 
@@ -167,8 +173,48 @@ class AerodromoModelo:
         """, (rut,)
         )
 
-    
+    def buscar_ventas_totales_diarias(self, fecha_ingresada: str) -> str:
+        total_vendido = 0
+        #revisa en la base de datos, y filtra
+        self.cur.execute("""    
+            SELECT total FROM ventas 
+            WHERE fecha_venta = ?
+            """, (fecha_ingresada,) 
+            )
+        for ventas_hechas in self.cur.fetchall(): #acumula lo encontrado en 'total_vendido'
+            total_vendido += ventas_hechas[0]
+        return str(total_vendido)
 
+    def buscar_pasajes_diarios_vendidos(self, fecha_ingresada: str) -> str:
+        #revisa en la base de datos, cuenta, y filtra
+        self.cur.execute("""    
+            SELECT COUNT(tipo_operacion) FROM ventas
+            WHERE tipo_operacion = 'Pasaje' AND fecha_venta = ?
+            """, (fecha_ingresada,)
+            )
+        pasajes_vendidos = self.cur.fetchone()[0]
+        return str(pasajes_vendidos)
+
+    def buscar_encomiendas_diarias_recibidas(self, fecha_ingresada: str) -> str:
+        #revisa en la base de datos, cuenta, y filtra
+        self.cur.execute("""    
+            SELECT COUNT(tipo_operacion) FROM ventas
+            WHERE tipo_operacion = 'Encomienda' AND fecha_venta = ?
+            """, (fecha_ingresada,)
+            )
+        encomiendas_recibidas = self.cur.fetchone()[0]
+        return str(encomiendas_recibidas)
+
+    def buscar_vuelos_confirmados(self, fecha_ingresada: str) -> str:
+        #revisa en la base de datos, cuenta, y filtra
+        self.cur.execute("""    
+            SELECT COUNT(estado) FROM vuelos
+            WHERE estado = 'programado' AND fecha = ?
+            """, (fecha_ingresada,)
+            )
+        vuelos_confirmados = self.cur.fetchone()[0]
+        return str(vuelos_confirmados)
+   
     @staticmethod
     def validacion_rut(rut) -> bool:
         if not re.fullmatch(r"[0-9]{1,8}-[0-9kK]", rut):
@@ -253,15 +299,7 @@ class Registro(AerodromoModelo):
             if vuelo is not None:
                 vuelos_por_id[vuelo_id] = vuelo
         return vuelos_por_id
-
-    def buscar_total_vendido_diario(self, fecha_ingresada):
-        total_vendido = 0
-        ventas_fecha_db = self.cur.execute("SELECT fecha_ventas FROM ventas")
-        for ventas_hechas in ventas_fecha_db.fetchall():
-            if fecha_ingresada == ventas_hechas[0]:
-                total_vendido += 
-
-
+    
     def cargar_operaciones(self):
         with self.con:
             self.cur.execute("BEGIN")
