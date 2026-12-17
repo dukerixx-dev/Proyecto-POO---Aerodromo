@@ -1,7 +1,13 @@
+from pathlib import Path
 import sqlite3
+
+
+BASE_DATOS = Path(__file__).resolve().parents[1] / "data" / "base_datos.db"
+
+
 class AsistenteModelo:
     def __init__(self):
-        self.con = sqlite3.connect("mvc/data/base_datos.db")
+        self.con = sqlite3.connect(BASE_DATOS)
         self.cur = self.con.cursor()
         with self.con:
             self.cur.execute("BEGIN IMMEDIATE")

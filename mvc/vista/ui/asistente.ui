@@ -1650,24 +1650,9 @@ QListWidget#listaAsientos::item:disabled { background-color: #E8EDF3; color: #53
                            </widget>
                           </item>
                           <item>
-                           <widget class="QDoubleSpinBox" name="pesoEncomienda">
-                            <property name="buttonSymbols">
-                             <enum>QAbstractSpinBox::NoButtons</enum>
-                            </property>
-                            <property name="decimals">
-                             <number>2</number>
-                            </property>
-                            <property name="maximum">
-                             <double>1800</double>
-                            </property>
-                            <property name="singleStep">
-                             <double>0.5</double>
-                            </property>
-                            <property name="specialValueText">
-                             <string>Ingresa el peso</string>
-                            </property>
-                            <property name="value">
-                             <double>0</double>
+                           <widget class="QLineEdit" name="pesoEncomienda">
+                            <property name="placeholderText">
+                             <string>Ej. 12,5 o 12.5</string>
                             </property>
                            </widget>
                           </item>

@@ -4,18 +4,19 @@ import sqlite3
 
 from PySide6 import QtCore, QtUiTools
 
+from mvc.modelo.AsistenteModelo import BASE_DATOS
 from mvc.vista.asistente import VentanaAsistente
 from mvc.vista.gerente import VentanaGerente
 
 
 CARPETA_VISTA = Path(__file__).resolve().parent
-BASE_DATOS = CARPETA_VISTA.parent / "data" / "base_datos.db"
 
 
 class VentanaSesion:
     def __init__(self, registro):
         self.registro = registro
         self.asistente = None
+        self.gerente = None
         self.ventana_activa = None
         recurso = CARPETA_VISTA / "recursos" / "aerochinquihue.rcc"
         if not QtCore.QResource.registerResource(str(recurso)):
@@ -86,3 +87,4 @@ class VentanaSesion:
         ventana_anterior.deleteLater()
         self.ventana_activa = None
         self.asistente = None
+        self.gerente = None

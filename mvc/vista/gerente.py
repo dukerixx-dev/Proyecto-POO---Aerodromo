@@ -3,6 +3,7 @@ import sqlite3
 
 from PySide6 import QtCore, QtUiTools, QtWidgets
 
+
 class VentanaGerente:
     def __init__(self, registro):
         ruta = Path(__file__).resolve().parent / "ui" / "gerente.ui"
@@ -15,6 +16,7 @@ class VentanaGerente:
     def preparar_pantalla(self):
         ventana = self.ventana
         ventana.fechaResumen.setDate(QtCore.QDate.currentDate())
+        ventana.fechaVuelosServicio.setDate(QtCore.QDate.currentDate())
 
         for tabla in (ventana.tablaDisponibilidadResumen, ventana.tablaVuelosEnServicio):
             tabla.setSortingEnabled(False)
@@ -24,27 +26,46 @@ class VentanaGerente:
             )
 
         ventana.botonConsultarResumen.clicked.connect(self.mostrar_resumen_diario)
-
-        #ventana.botonConsultarDisponibilidad.clicked.connect(self.consultar_disponibilidad)
-        ventana.checkEstadoEmergencia.toggled
+        ventana.botonConsultarDisponibilidad.clicked.connect(self.consultar_disponibilidad)
+        ventana.botonConsultarDisponibilidad.setEnabled(True)
+        ventana.fechaResumen.dateChanged.connect(self.mostrar_resumen_diario)
+        ventana.fechaVuelosServicio.dateChanged.connect(self.consultar_disponibilidad)
+        self.mostrar_resumen_diario()
+        self.consultar_disponibilidad()
 
     def mostrar_resumen_diario(self):
-        fecha_ingresada = str(self.ventana.fechaResumen.date().toPython())
+        ventana = self.ventana
+        fecha = ventana.fechaResumen.date().toPython()
+        vuelos = self.registro.buscar_vuelos_programados(fecha)
+        ventana.labelVuelosEnServicio.setText(str(len(vuelos)))
+        self.llenar_disponibilidad(ventana.tablaDisponibilidadResumen, vuelos)
 
-        total_vendido = self.registro.buscar_ventas_totales_diarias(fecha_ingresada)
-        self.ventana.labelVentasDiarias.setText(total_vendido)
-        
-        pasajes_vendidos = self.registro.buscar_pasajes_diarios_vendidos(fecha_ingresada)
-        self.ventana.labelPasajesVendidos.setText(pasajes_vendidos)
+        fecha_ingresada = fecha.isoformat()
+        try:
+            total_vendido = self.registro.buscar_ventas_totales_diarias(fecha_ingresada)
+            pasajes_vendidos = self.registro.buscar_pasajes_diarios_vendidos(fecha_ingresada)
+            encomiendas_recibidas = self.registro.buscar_encomiendas_diarias_recibidas(fecha_ingresada)
+        except sqlite3.Error:
+            ventana.labelVentasDiarias.setText("No se pudo consultar")
+            ventana.labelPasajesVendidos.setText("—")
+            ventana.labelEncomiendasRecibidas.setText("—")
+            return
 
-        encomiendas_recibidas = self.registro.buscar_encomiendas_diarias_recibidas(fecha_ingresada)
-        self.ventana.labelEncomiendasRecibidas.setText(encomiendas_recibidas)
+        ventana.labelVentasDiarias.setText("$" + self.formato.toString(float(total_vendido)))
+        ventana.labelPasajesVendidos.setText(str(pasajes_vendidos))
+        ventana.labelEncomiendasRecibidas.setText(str(encomiendas_recibidas))
 
-        #vuelos en servicio, osea, los vuelos que estan programados o confirmados
-        vuelos_confirmados = self.registro.buscar_vuelos_confirmados(fecha_ingresada)
-        self.ventana.labelVuelosEnServicio.setText(vuelos_confirmados)
+    def consultar_disponibilidad(self):
+        ventana = self.ventana
+        fecha = ventana.fechaVuelosServicio.date().toPython()
+        vuelos = self.registro.buscar_vuelos_programados(fecha)
+        self.llenar_disponibilidad(ventana.tablaVuelosEnServicio, vuelos)
 
-        #tabla disponibilidad por vuelo
-
-    def consultar_resumen():
-        pass
+    def llenar_disponibilidad(self, tabla, vuelos):
+        tabla.setRowCount(0)
+        tabla.setRowCount(len(vuelos))
+        for fila, vuelo in enumerate(vuelos):
+            valores = (vuelo.codigo, vuelo.hora.strftime("%H:%M"), vuelo.destino.nombre,
+                       str(len(vuelo.asientos_libres())), self.formato.toString(vuelo.carga_libre()) + " kg")
+            for columna, valor in enumerate(valores):
+                tabla.setItem(fila, columna, QtWidgets.QTableWidgetItem(valor))
