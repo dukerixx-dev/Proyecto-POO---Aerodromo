@@ -2,12 +2,12 @@ from datetime import date, time
 import re
 import sqlite3
 
-from mvc.modelo.AsistenteModelo import AsistenteModelo
+from mvc.modelo.AsistenteModelo import AsistenteModelo, BASE_DATOS
 
 
 class AerodromoModelo:
     def __init__(self):
-        self.con = sqlite3.connect("mvc/data/base_datos.db")
+        self.con = sqlite3.connect(BASE_DATOS)
         self.cur = self.con.cursor()
         with self.con:
             self.cur.execute("BEGIN IMMEDIATE")
@@ -20,9 +20,9 @@ class AerodromoModelo:
                 codigo TEXT,
                 destino TEXT,
                 avion TEXT,
-                estado TEXT,
                 fecha TEXT,
-                hora TEXT
+                hora TEXT,
+                estado TEXT
             )
         """)
         self.cur.execute("""
@@ -63,11 +63,9 @@ class AerodromoModelo:
                 self.cur.execute(f"ALTER TABLE {tabla} ADD COLUMN cliente_nombre TEXT")
             if "vuelo_id" not in columnas:
                 self.cur.execute(f"ALTER TABLE {tabla} ADD COLUMN vuelo_id INTEGER REFERENCES vuelos(id)")
-        for tabla in ("vuelos",):
-            columnas = {fila[1] for fila in self.cur.execute(f"PRAGMA table_info({tabla})")}
-            if "estado" not in columnas:
-                self.cur.execute(f"ALTER TABLE {tabla} ADD COLUMN estado TEXT")
-                
+        columnas_vuelos = {fila[1] for fila in self.cur.execute("PRAGMA table_info(vuelos)")}
+        if "estado" not in columnas_vuelos:
+            self.cur.execute("ALTER TABLE vuelos ADD COLUMN estado TEXT")
         AsistenteModelo.crear_tabla_ventas(self.cur)
 
     def id_del_vuelo(self, vuelo):
@@ -176,10 +174,10 @@ class AerodromoModelo:
     def buscar_ventas_totales_diarias(self, fecha_ingresada: str) -> str:
         total_vendido = 0
         #revisa en la base de datos, y filtra
-        self.cur.execute("""    
-            SELECT total FROM ventas 
+        self.cur.execute("""
+            SELECT total FROM ventas
             WHERE fecha_venta = ?
-            """, (fecha_ingresada,) 
+            """, (fecha_ingresada,)
             )
         for ventas_hechas in self.cur.fetchall(): #acumula lo encontrado en 'total_vendido'
             total_vendido += ventas_hechas[0]
@@ -187,7 +185,7 @@ class AerodromoModelo:
 
     def buscar_pasajes_diarios_vendidos(self, fecha_ingresada: str) -> str:
         #revisa en la base de datos, cuenta, y filtra
-        self.cur.execute("""    
+        self.cur.execute("""
             SELECT COUNT(tipo_operacion) FROM ventas
             WHERE tipo_operacion = 'Pasaje' AND fecha_venta = ?
             """, (fecha_ingresada,)
@@ -197,7 +195,7 @@ class AerodromoModelo:
 
     def buscar_encomiendas_diarias_recibidas(self, fecha_ingresada: str) -> str:
         #revisa en la base de datos, cuenta, y filtra
-        self.cur.execute("""    
+        self.cur.execute("""
             SELECT COUNT(tipo_operacion) FROM ventas
             WHERE tipo_operacion = 'Encomienda' AND fecha_venta = ?
             """, (fecha_ingresada,)
@@ -207,14 +205,14 @@ class AerodromoModelo:
 
     def buscar_vuelos_confirmados(self, fecha_ingresada: str) -> str:
         #revisa en la base de datos, cuenta, y filtra
-        self.cur.execute("""    
+        self.cur.execute("""
             SELECT COUNT(estado) FROM vuelos
             WHERE estado = 'programado' AND fecha = ?
             """, (fecha_ingresada,)
             )
         vuelos_confirmados = self.cur.fetchone()[0]
         return str(vuelos_confirmados)
-   
+
     @staticmethod
     def validacion_rut(rut) -> bool:
         if not re.fullmatch(r"[0-9]{1,8}-[0-9kK]", rut):
@@ -248,7 +246,7 @@ class Registro(AerodromoModelo):
         self.vuelos = []
         self.ventas = []
         self.operaciones_sin_vuelo = []
-        #guarda el destino y el avion en un diccionario para poder acceder a ellos por su nombre 
+        #guarda el destino y el avion en un diccionario para poder acceder a ellos por su nombre
         self.destino = {}
         self.aviones = {}
     # Dejé cada registro con su propia lista vacia
@@ -256,8 +254,11 @@ class Registro(AerodromoModelo):
     def agregar_vuelo(self, vuelo):
         self.vuelos.append(vuelo)
 
+    def buscar_vuelos_programados(self, fecha):
+        return [vuelo for vuelo in self.vuelos if vuelo.fecha == fecha and vuelo.estado == "programado"]
+
     def buscar_por_destino(self, nombre):
-        # El .strip() fue una forma de eliminar espacios/tabulaciones 
+        # El .strip() fue una forma de eliminar espacios/tabulaciones
         # El .lower() fue una forma de hacer que automaticamente transforme a minusculas todo
         # De tal manera que no importa como el usuario escriba el nombre del destino
         nombre_buscado = nombre.strip().lower()
@@ -279,27 +280,6 @@ class Registro(AerodromoModelo):
                 operaciones.append(("Encomienda", vuelo, encomienda))
         return operaciones
 
-    def recuperar_vuelos(self):
-        actuales = {vuelo.clave(): vuelo for vuelo in self.vuelos}
-        aviones = {avion.codigo: avion for avion in self.aviones.values()}
-        vuelos_por_id = {}
-        filas = self.cur.execute("SELECT id, codigo, destino, avion, fecha, hora FROM vuelos").fetchall()
-        for vuelo_id, codigo, destino, avion, fecha, hora in filas:
-            clave = (destino, avion, fecha, hora)
-            vuelo = actuales.get(clave)
-            if vuelo is None and destino in self.destinos and avion in aviones and fecha and hora:
-                try:
-                    dia, salida = date.fromisoformat(fecha), time.fromisoformat(hora)
-                except ValueError:
-                    continue
-                # Cargamos también los vuelos antiguos para poder consultar sus registros
-                vuelo = Vuelo(codigo, self.destinos[destino], aviones[avion], dia, salida, "historico")
-                self.agregar_vuelo(vuelo)
-                actuales[clave] = vuelo
-            if vuelo is not None:
-                vuelos_por_id[vuelo_id] = vuelo
-        return vuelos_por_id
-    
     def cargar_operaciones(self):
         with self.con:
             self.cur.execute("BEGIN")
@@ -329,6 +309,29 @@ class Registro(AerodromoModelo):
                         vuelo.reservas.append(operacion)
                     else:
                         vuelo.encomiendas.append(operacion)
+
+    def recuperar_vuelos(self):
+        actuales = {vuelo.clave(): vuelo for vuelo in self.vuelos}
+        aviones = {avion.codigo: avion for avion in self.aviones.values()}
+        vuelos_por_id = {}
+        filas = self.cur.execute("SELECT id, codigo, destino, avion, fecha, hora, estado FROM vuelos").fetchall()
+        for vuelo_id, codigo, destino, avion, fecha, hora, estado in filas:
+            clave = (destino, avion, fecha, hora)
+            vuelo = actuales.get(clave)
+            if vuelo is None and destino in self.destinos and avion in aviones and fecha and hora:
+                try:
+                    dia, salida = date.fromisoformat(fecha), time.fromisoformat(hora)
+                except ValueError:
+                    continue
+                # Cargamos también los vuelos antiguos para poder consultar sus registros
+                vuelo = Vuelo(codigo, self.destinos[destino], aviones[avion], dia, salida, "historico")
+                self.agregar_vuelo(vuelo)
+                actuales[clave] = vuelo
+            if vuelo is not None:
+                if estado in ("cancelado", "historico"):
+                    vuelo.estado = estado
+                vuelos_por_id[vuelo_id] = vuelo
+        return vuelos_por_id
 
 class Avion:
     def __init__(self, codigo, modelo, capacidad_pasajeros, capacidad_carga_kg):
@@ -385,7 +388,7 @@ class Cliente:
     def __init__(self, rut: str, nombre: str, es_personal_emergencia: bool):
         self.rut = rut
         self.nombre = nombre
-        self.es_personal_emergencia = es_personal_emergencia 
+        self.es_personal_emergencia = es_personal_emergencia
 
 class Reserva:
     def __init__(self, numero, codigo_vuelo, cliente, asiento, estado):

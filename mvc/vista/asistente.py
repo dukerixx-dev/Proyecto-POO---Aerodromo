@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import sqlite3
 
 from PySide6 import QtCore, QtUiTools, QtWidgets
@@ -33,7 +34,6 @@ class VentanaAsistente:
         ventana.comboHoraEncomiendas.addItems(horas)
         ventana.fechaPasajes.setDate(QtCore.QDate.currentDate())
         ventana.fechaEncomiendas.setDate(QtCore.QDate.currentDate())
-        ventana.pesoEncomienda.setLocale(self.formato)
 
         for tabla in (ventana.tablaVuelos, ventana.tablaVuelosEncomienda,
         ventana.tablaRegistros):
@@ -51,7 +51,7 @@ class VentanaAsistente:
         ventana.botonBuscarEncomiendas.clicked.connect(self.buscar_encomiendas)
         ventana.botonSeleccionarEncomienda.clicked.connect(self.seleccionar_encomienda)
         ventana.tablaVuelosEncomienda.itemSelectionChanged.connect(self.cambiar_fila_encomienda)
-        ventana.pesoEncomienda.valueChanged.connect(self.actualizar_cotizacion)
+        ventana.pesoEncomienda.textChanged.connect(self.actualizar_cotizacion)
         ventana.botonRegistrarEncomienda.clicked.connect(self.registrar_encomienda)
 
         ventana.botonFiltrarRegistros.clicked.connect(self.mostrar_registros)
@@ -205,7 +205,7 @@ class VentanaAsistente:
         filas = []
         for vuelo in self.vuelos_encomiendas:
             filas.append((vuelo.codigo, vuelo.hora.strftime("%H:%M"), vuelo.avion.modelo,
-                f"{vuelo.carga_libre():g} kg", self.precio(vuelo.destino.precio_por_kg)))
+                f"{self.formato.toString(vuelo.carga_libre())} kg", self.precio(vuelo.destino.precio_por_kg)))
 
         self.llenar_tabla(ventana.tablaVuelosEncomienda, filas)
         self.cambiar_fila_encomienda()
@@ -238,24 +238,35 @@ class VentanaAsistente:
         ventana.labelFechaEntrega.setToolTip("Fecha de salida del vuelo seleccionado.")
         self.actualizar_cotizacion()
 
+    def leer_peso_encomienda(self):
+        texto = self.ventana.pesoEncomienda.text().strip()
+        if not re.fullmatch(r"[0-9]+(?:[,.][0-9]{1,2})?", texto):
+            return None
+        peso = float(texto.replace(",", "."))
+        if 0 < peso <= 1800:
+            return peso
+        return None
+
     def actualizar_cotizacion(self):
         vuelo = self.vuelo_encomienda
         if vuelo is None:
             return
         ventana = self.ventana
-        peso = ventana.pesoEncomienda.value()
+        peso = self.leer_peso_encomienda()
         carga_libre = vuelo.carga_libre()
         tarifa = vuelo.destino.precio_por_kg
-        # Usamos el mismo formato del campo para mostrar el peso con coma.
-        ventana.labelPesoRecibido.setText(f"{self.formato.toString(peso)} kg")
         ventana.labelCargaLibreEnvio.setText(f"{self.formato.toString(carga_libre)} kg")
         ventana.labelTarifaKg.setText(self.precio(tarifa))
-        ventana.labelTotalEncomienda.setText(self.precio(vuelo.precio_encomienda(peso)))
-        ventana.botonRegistrarEncomienda.setEnabled(0 < peso <= carga_libre)
+        ventana.botonRegistrarEncomienda.setEnabled(peso is not None and peso <= carga_libre)
+        if peso is None:
+            ventana.labelPesoRecibido.setText("—")
+            ventana.labelTotalEncomienda.setText("—")
+            ventana.labelAyudaEncomiendas.setText("Ingresa de 0,01 a 1.800 kg con hasta dos decimales.")
+            return
 
-        if peso <= 0:
-            ventana.labelAyudaEncomiendas.setText("Ingresa el peso de la encomienda.")
-        elif peso > carga_libre:
+        ventana.labelPesoRecibido.setText(f"{self.formato.toString(peso)} kg")
+        ventana.labelTotalEncomienda.setText(self.precio(vuelo.precio_encomienda(peso)))
+        if peso > carga_libre:
             ventana.labelAyudaEncomiendas.setText("El peso supera la carga libre de este vuelo.")
         else:
             ventana.labelAyudaEncomiendas.clear()
@@ -266,9 +277,9 @@ class VentanaAsistente:
         if vuelo is None:
             return
 
-        peso = ventana.pesoEncomienda.value()
-        # La carga puede haber cambiado desde que mostramos la cotización.
-        if peso <= 0 or peso > vuelo.carga_libre():
+        peso = self.leer_peso_encomienda()
+        # La carga puede haber cambiado desde que mostramos la cotización
+        if peso is None or peso > vuelo.carga_libre():
             self.actualizar_cotizacion()
             return
 
@@ -299,7 +310,7 @@ class VentanaAsistente:
         ventana.campoRemitente.clear()
         ventana.comboPagoEncomienda.setCurrentIndex(0)
         self.buscar_encomiendas()
-        ventana.pesoEncomienda.setValue(0)
+        ventana.pesoEncomienda.clear()
         self.mostrar_registros()
         ventana.labelAyudaEncomiendas.setText(f"Encomienda registrada. Folio {numero}.")
 
