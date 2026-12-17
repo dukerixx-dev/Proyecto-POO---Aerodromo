@@ -1,3 +1,10 @@
+# Proyecto AeroChinquihue
+# Integrantes
+# Sevastian Ricaurte Espitia
+# Maikel Ricardo Arrieta
+# Helmuth Allexsandre Villaroel
+# Jorge Ignacio Almonacid
+
 #time guarda una hora y un minuto especifico, time(8, 0) son las 8:00 am
 #timedelta representa un dia, lo sumamos para poder pasar a siguiente fecha
 from datetime import date, time, timedelta

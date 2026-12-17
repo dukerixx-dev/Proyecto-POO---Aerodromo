@@ -1,6 +1,6 @@
 import sqlite3
 from datetime import date
-from AerodromoModelo import Vuelo
+from mvc.modelo.AerodromoModelo import Vuelo
 from mvc.modelo.AsistenteModelo import Personal
 class GerenteModelo:
     def __init__(self):
@@ -9,8 +9,8 @@ class GerenteModelo:
 
 class Gerente(Personal):
     def __init__(self, rut, nombre):
-        super().__init__(rut, nombre)
-        self.descuento = {}
+        super().__init__(rut, nombre, "gerente")
+        self.descuentos = {}
 
     def agregar_vuelo_extraordinario(self, registro, nombre_destino, modelo_avion, fecha, hora):
         #Crea  un vuelo extraordinario y lo agrega al registro de vuelos

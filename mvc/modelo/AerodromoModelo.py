@@ -280,6 +280,28 @@ class Registro(AerodromoModelo):
                 operaciones.append(("Encomienda", vuelo, encomienda))
         return operaciones
 
+    def datos_para_reporte(self):
+        with self.con:
+            self.cur.execute("BEGIN")
+            vuelos = self.recuperar_vuelos()
+            self.cur.execute("""
+                SELECT rowid, codigo_vuelo, asiento, estado, vuelo_id
+                FROM reservas ORDER BY rowid
+            """)
+            reservas = self.cur.fetchall()
+            self.cur.execute("""
+                SELECT rowid, codigo_vuelo, peso, estado, vuelo_id
+                FROM encomiendas ORDER BY rowid
+            """)
+            encomiendas = self.cur.fetchall()
+            self.cur.execute("""
+                SELECT fecha_venta, tipo_operacion, folio_operacion, monto_base,
+                       monto_descuento, total, metodo_pago
+                FROM ventas ORDER BY fecha_venta, rowid
+            """)
+            ventas = self.cur.fetchall()
+        return vuelos, reservas, encomiendas, ventas
+
     def cargar_operaciones(self):
         with self.con:
             self.cur.execute("BEGIN")
